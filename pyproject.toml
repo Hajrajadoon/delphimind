@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "delphimind"
+version = "1.5.0"
+description = "Delphimind: evidence-mining agent for the Delphi Agent Competition (Gensyn)"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+delphimind = "delphimind.cli:main"
+
+[tool.setuptools]
+packages = ["delphimind"]
