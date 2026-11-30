@@ -35,9 +35,36 @@ def check_url(url: str, timeout: float = 20.0) -> tuple[bool, str, str]:
         return False, url, f"{type(e).__name__}"
 
 
+def unwrap(url: str) -> str:
+    """google.com/url?q=<real>, bing apiclick ...&url=<real> -> real URL; strips stray brackets/quotes."""
+    import urllib.parse as up
+    u = str(url or "").strip()
+    # Markdown link pasted from a chat answer: "url](url)" or "[title](url)"
+    if "](" in u:
+        left, right = u.split("](", 1)
+        left = left.lstrip("[")
+        u = left if left.startswith("http") else right
+    u = u.strip("<>[]\"' ").lstrip("(")
+    while u.endswith(")") and u.count("(") < u.count(")"):
+        u = u[:-1]
+    try:
+        sp = up.urlsplit(u)
+        q = up.parse_qs(sp.query)
+        if ("google." in sp.netloc and sp.path == "/url") or "apiclick" in sp.path:
+            real = (q.get("q") or q.get("url") or [""])[0]
+            if real.startswith("http"):
+                return real
+    except ValueError:
+        pass
+    return u
+
+
 def verify_candidate_links(cand: dict, checker=check_url) -> tuple[bool, list[str]]:
     """Resolve and verify source_url (required) and secondary_url (optional). Mutates cand."""
     notes: list[str] = []
+    cand["source_url"] = unwrap(cand.get("source_url"))
+    if cand.get("secondary_url"):
+        cand["secondary_url"] = unwrap(cand.get("secondary_url"))
     src = str(cand.get("source_url") or "")
     ok, final, note = checker(src)
     if not ok:

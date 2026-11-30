@@ -60,6 +60,11 @@ PLAYBOOKS: dict[str, list[str]] = {
         "market-implied pricing from official exchange data, dated analyst consensus.",
     ],
 }
+AVOID = ("Do NOT report facts the forecaster already has: official forecasts or ranges already published by a "
+         "central bank or government (judged 'duplicate'), last period's headline figure, consensus estimates, or "
+         "major English headlines. Prefer component data, regional/sub-releases, local-language reports and "
+         "primary data that a quick English search would miss.")
+
 GENERIC = [
     "Primary sources named in the market's dataSources and their latest dated updates.",
     "Local-language and regional reporting the English-language web has not picked up.",
@@ -115,6 +120,7 @@ WHERE THE EDGE USUALLY IS FOR THIS KIND OF MARKET:
 
 WHAT THE JUDGE SAID ABOUT OUR PAST SUBMISSIONS (learn from it):
 {lesson_txt}
+- Standing rule: {AVOID}
 
 FACTS WE ALREADY SUBMITTED ON THIS MARKET (do not repeat):
 {already_txt}
@@ -328,6 +334,7 @@ WHERE THE EDGE USUALLY IS:
 
 JUDGE FEEDBACK ON OUR PAST SUBMISSIONS:
 {lesson_txt}
+- Standing rule: {AVOID}
 
 FACTS WE ALREADY SUBMITTED (do not repeat):
 {already_txt}

@@ -25,9 +25,11 @@ class ShadowResult:
 
     @property
     def shift(self) -> float:
-        if self.already_known or not self.verifiable:
+        if not self.verifiable:
             return 0.0
-        return abs(self.p_with - self.p_without)
+        raw = abs(self.p_with - self.p_without)
+        # Small models over-use "already known"; discount instead of discarding. The real judge decides.
+        return raw * 0.15 if self.already_known else raw
 
     @property
     def direction(self) -> str:
@@ -81,8 +83,12 @@ NEW EVIDENCE ITEM:
 
 Answer in a ```json block:
 {{"p_without": <P(yes) using only the background>, "p_with": <P(yes) after adding the evidence>,
-  "already_known": <true ONLY if this exact fact is widely reported headline news that a quick search
-                    would surely surface; local-language, regional, sub-release or primary-data facts are NOT known>,
+  "already_known": <true if a forecaster would already have this: headline news, official forecasts or
+                    statements already published by a central bank, government or statistics office (e.g. a
+                    central bank's month-ahead inflation forecast range), consensus estimates, last period's
+                    headline figure. false for: component or regional sub-release data, local-language-only
+                    reports, niche primary data (gauges, price indices, filings), or anything published in the
+                    last ~24 hours>,
   "verifiable": <true if it is specific, dated and sourced>,
   "rationale": "<one sentence>"}}"""
 

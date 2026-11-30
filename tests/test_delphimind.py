@@ -253,6 +253,62 @@ class TestAgent(SimCase):
             self.assertEqual(len(self.state.subs), 0)
             self.assertEqual(len(list((Path(d) / "drafts").glob("*.json"))), 3)
 
+    def test_live_reuses_dry_run_research(self):
+        with tempfile.TemporaryDirectory() as d:
+            a = self.make_agent("dry", d)
+            a.cfg.backend = "gemini"
+            calls = []
+
+            class OneShot:
+                model = fast_model = "m"
+
+                def ask(self, prompt, system="", web=False, fast=False, max_tokens=0):
+                    if "superforecaster" in system:
+                        return '{"p_without":0.4,"p_with":0.6,"already_known":false,"verifiable":true}'
+                    return "{}"
+            a.claude = OneShot()
+            import delphimind.agent as ag
+            real = ag.self_search_research
+
+            def fake(llm, market, **kw):
+                calls.append(market.address)
+                return {"p_yes": 0.6, "baseline_summary": "", "candidates": [good_cand(direction="yes")]}
+            ag.self_search_research = fake
+            try:
+                a.link_checker = lambda u: (True, u, "HTTP 200")
+                a.cycle(top=1)
+                a.cfg.mode = "live"
+                a.client.accept_terms("1.0")
+                s = a.cycle(top=1)
+            finally:
+                ag.self_search_research = real
+            self.assertEqual(len(calls), 1, "live run must reuse the dry-run research")
+            self.assertEqual(s["submitted"], 1)
+
+    def test_live_repeats_dry_run_shadow_scores(self):
+        with tempfile.TemporaryDirectory() as d:
+            a = self.make_agent("dry", d)
+            a.cfg.backend = "gemini"
+            scores = iter(["0.60", "0.48"])  # a fresh call would give a different answer
+
+            class Noisy:
+                model = fast_model = "m"
+
+                def ask(self, prompt, system="", web=False, fast=False, max_tokens=0):
+                    return '{"p_without":0.44,"p_with":%s,"already_known":false,"verifiable":true}' % next(scores)
+            a.claude = Noisy()
+            a.link_checker = lambda u: (True, u, "HTTP 200")
+            m = a.load_markets()[1]
+            path = Path(d) / "candidates" / f"{m.address}.json"
+            path.write_text(json.dumps({"candidates": [good_cand()]}), encoding="utf-8")
+            res = a.research(m)
+            p1 = a.plan(m, res, 3)
+            res = a.research(m)
+            p2 = a.plan(m, res, 3)
+            self.assertEqual(len(p1), 1)
+            self.assertEqual(len(p2), 1, "second run must reuse the cached shadow score")
+            self.assertAlmostEqual(p1[0].shadow.shift, p2[0].shadow.shift)
+
     def test_live_requires_terms(self):
         with tempfile.TemporaryDirectory() as d:
             a = self.make_agent("live", d)
@@ -591,6 +647,14 @@ class TestLinkCheckAndManual(unittest.TestCase):
         ok, notes = verify_candidate_links(c, lambda u: (True, u, "HTTP 403 (blocks automated fetch; x)"))
         self.assertTrue(ok)
         self.assertTrue(c.get("_blocked_fetch"))
+
+    def test_markdown_links_from_chat_are_cleaned(self):
+        from delphimind.linkcheck import unwrap
+        self.assertEqual(unwrap("https://www.bfs.admin.ch/en/newnsb/X](https://www.bfs.admin.ch/en/newnsb/X)"),
+                         "https://www.bfs.admin.ch/en/newnsb/X")
+        self.assertEqual(unwrap("[BFS](https://www.bfs.admin.ch/a)"), "https://www.bfs.admin.ch/a")
+        self.assertEqual(unwrap("https://en.wikipedia.org/wiki/A_(b)"), "https://en.wikipedia.org/wiki/A_(b)")
+        self.assertEqual(unwrap("https://www.google.com/url?q=https://x.org/p&sa=D"), "https://x.org/p")
 
     def test_manual_accepts_pasted_chat_answer(self):
         with tempfile.TemporaryDirectory() as d:

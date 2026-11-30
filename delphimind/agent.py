@@ -182,7 +182,20 @@ class Agent:
             # Hybrid: a research answer you saved by hand (e.g. from gemini.google.com) is used first.
             say(f"  using your saved research: {manual_file}")
             backend = "manual"
-        if backend == "mock":
+        cache = self.cfg.data_dir / "research_cache" / f"{market.address}.json"
+        if backend in ("anthropic", "gemini") and cache.is_file() and self.cfg.research_ttl_h > 0:
+            import time as _t
+            age_h = (_t.time() - cache.stat().st_mtime) / 3600
+            if age_h < self.cfg.research_ttl_h:
+                try:
+                    cached = json.loads(cache.read_text(encoding="utf-8"))
+                    say(f"  reusing research from {age_h * 60:.0f} min ago (same facts as your last dry run)")
+                    backend = "cache"
+                except ValueError:
+                    cached = None
+        if backend == "cache":
+            data = cached
+        elif backend == "mock":
             data = mock_candidates(market)
         elif backend == "manual":
             path = self.cfg.data_dir / "candidates" / f"{market.address}.json"
@@ -204,6 +217,12 @@ class Agent:
                 data = extract_json(text)
         cands = [c for c in (data.get("candidates") or []) if isinstance(c, dict)]
         data["candidates"] = cands
+        if backend in ("anthropic", "gemini"):
+            try:
+                cache.parent.mkdir(parents=True, exist_ok=True)
+                cache.write_text(json.dumps(data, ensure_ascii=False, default=str), encoding="utf-8")
+            except OSError:
+                pass
         self.ledger.state["baselines"][market.address] = {
             "at": now_iso(), "p_yes": data.get("p_yes"), "summary": data.get("baseline_summary", "")}
         self.ledger.save()
@@ -224,6 +243,7 @@ class Agent:
             else:
                 self.ledger.event("candidate_rejected", market=market.address, errors=chk.errors,
                                   fact=str(c.get("fact", ""))[:160])
+                say(f"        rejected: {'; '.join(chk.errors)} | {str(c.get('fact', ''))[:80]}")
         if self.cfg.link_check and self.cfg.backend != "mock":
             checked = []
             for c in valid:
@@ -235,6 +255,7 @@ class Agent:
                 else:
                     self.ledger.event("candidate_rejected", market=market.address, errors=notes,
                                       fact=str(c.get("fact", ""))[:160])
+                    say(f"        rejected: {'; '.join(notes)} | {str(c.get('source_url', ''))[:90]}")
             valid = checked
         if not valid:
             return []
@@ -249,13 +270,32 @@ class Agent:
 
         baseline = (self.ledger.state["baselines"].get(market.address) or {}).get("summary", "")
         evaluator = self.claude if self.cfg.backend in ("anthropic", "gemini") else None
+        scache = self.ledger.state.setdefault("shadow_cache", {})
+
+        def evaluate_cached(facts: list[dict]) -> ShadowResult:
+            """Same facts -> same score for research_ttl_h hours, so a live run repeats the dry-run decision."""
+            import time as _t
+            key = market.address + "|" + "|".join(
+                guardrails.fact_fingerprint(f.get("fact", ""), f.get("source_url", "")) for f in facts)
+            hit = scache.get(key)
+            if hit and (_t.time() - hit.get("t", 0)) < self.cfg.research_ttl_h * 3600:
+                return ShadowResult(hit["p_without"], hit["p_with"], hit["known"], hit["verifiable"],
+                                    hit.get("rationale", ""), hit.get("method", "") + " (cached)")
+            r = evaluate(evaluator, market, baseline, facts)
+            scache[key] = {"t": _t.time(), "p_without": r.p_without, "p_with": r.p_with, "known": r.already_known,
+                           "verifiable": r.verifiable, "rationale": r.rationale, "method": r.method}
+            if len(scache) > 400:
+                for k in sorted(scache, key=lambda k: scache[k].get("t", 0))[:100]:
+                    scache.pop(k, None)
+            self.ledger.save()
+            return r
         scored: list[tuple[float, dict, ShadowResult]] = []
         for c in valid[:4]:
-            r = evaluate(evaluator, market, baseline, [c])
+            r = evaluate_cached([c])
             self.ledger.event("shadow", market=market.address, shift=round(r.shift, 4), method=r.method,
                               p_without=round(r.p_without, 3), p_with=round(r.p_with, 3), known=r.already_known,
                               fact=str(c.get("fact", ""))[:160])
-            why = ("already known" if r.already_known else "unverifiable" if not r.verifiable else
+            why = ("likely already known, counted at 15%" if r.already_known else "unverifiable" if not r.verifiable else
                    "points the other way" if r.shift > 0 and r.direction != c["direction"] else "")
             say(f"        shadow: {r.p_without:.2f}->{r.p_with:.2f} (shift {r.shift * 100:.1f} pp){' - ' + why if why else ''}"
                 f" | {str(c.get('fact', ''))[:90]}")
@@ -274,7 +314,7 @@ class Agent:
             facts, res = [c], r
             if self.cfg.bundle and i + 1 < len(scored) and (i + 1) not in used:
                 c2 = scored[i + 1][1]
-                rb = evaluate(evaluator, market, baseline, [c, c2])
+                rb = evaluate_cached([c, c2])
                 # Bundle only if it clearly beats the single fact (else keep c2 for a later slot).
                 if rb.shift >= shift * 1.25 and rb.direction == c["direction"]:
                     facts, res = [c, c2], rb

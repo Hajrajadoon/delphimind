@@ -131,7 +131,9 @@ def check_candidate(cand: dict, *, stance: str | None, known_fingerprints: list[
         c.fail(f"stance lock: market already backed {stance.upper()}; refusing opposite evidence")
     if not str(cand.get("fact", "")).strip():
         c.fail("missing fact")
-    url = str(cand.get("source_url", ""))
+    from .linkcheck import unwrap
+    url = unwrap(cand.get("source_url", ""))
+    cand["source_url"] = url
     if not is_http_url(url):
         c.fail("missing/invalid source_url")
     d = parse_day(cand.get("published_at", ""))

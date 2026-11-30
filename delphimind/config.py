@@ -93,6 +93,7 @@ class Config:
     min_odds: float = 0.03           # ignore markets that are already ~decided
     max_odds: float = 0.97
     bundle: bool = True              # allow 2 same-direction facts in one submission
+    research_ttl_h: float = 3.0      # reuse a market's research this long (dry run -> live submits the same)
 
     data_dir: Path = field(default_factory=lambda: Path("data"))
 
@@ -128,6 +129,7 @@ class Config:
         c.top_markets = _env_int("DELPHIMIND_TOP_MARKETS", c.top_markets)
         c.slots_per_cycle = _env_int("DELPHIMIND_SLOTS_PER_CYCLE", c.slots_per_cycle)
         c.bundle = _env("DELPHIMIND_BUNDLE", "1") not in ("0", "false", "no")
+        c.research_ttl_h = _env_float("DELPHIMIND_RESEARCH_TTL_H", c.research_ttl_h)
         c.data_dir = Path(_env("DELPHIMIND_DATA_DIR", "data"))
         if c.mode not in ("dry", "live"):
             c.mode = "dry"
