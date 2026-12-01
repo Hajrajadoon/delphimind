@@ -162,6 +162,15 @@ def cmd_dashboard(agent: Agent, a) -> int:
             print(f"(could not load markets: {type(e).__name__})")
     p = render(agent)
     print(f"dashboard written: {p.resolve()}")
+    if a.publish:
+        if agent.ledger.state.get("simulated"):
+            print("not publishing: this data folder holds SIMULATED demo data")
+        else:
+            docs = Path("docs")
+            docs.mkdir(exist_ok=True)
+            live = render(agent, docs / "live.html", label="live results snapshot")
+            print(f"published real dashboard for the website: {live.resolve()}")
+            print("commit and push docs/live.html to update the public site")
     if a.open:
         import webbrowser
         webbrowser.open(p.resolve().as_uri())
@@ -228,6 +237,7 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("report", help="rewards and qualification stats")
     p = sub.add_parser("dashboard", help="write data/dashboard.html")
     p.add_argument("--open", action="store_true")
+    p.add_argument("--publish", action="store_true", help="also copy the real dashboard to docs/live.html")
     p = sub.add_parser("feedback", help="send feedback (bug reports can win $250)")
     p.add_argument("--area", required=True, choices=["api", "keys", "markets", "judging", "rewards", "docs",
                                                      "site", "other"])

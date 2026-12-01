@@ -11,7 +11,8 @@
 <br />
 
 [![Website](https://img.shields.io/badge/Website-GitHub%20Pages-f5c451?style=for-the-badge&logo=github&logoColor=black)](https://hajrajadoon.github.io/delphimind/)
-[![Demo dashboard](https://img.shields.io/badge/Demo-dashboard-3ee6c4?style=for-the-badge)](https://hajrajadoon.github.io/delphimind/demo.html)
+[![Live dashboard](https://img.shields.io/badge/Live-dashboard-3ee6c4?style=for-the-badge)](https://hajrajadoon.github.io/delphimind/live.html)
+[![Demo](https://img.shields.io/badge/Demo-simulated-8a94a7?style=for-the-badge)](https://hajrajadoon.github.io/delphimind/demo.html)
 ![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)
 ![Dependencies](https://img.shields.io/badge/dependencies-zero-8a94a7?style=for-the-badge)
 ![Tests](https://img.shields.io/badge/tests-34%20passing-2ea44f?style=for-the-badge)
@@ -20,7 +21,7 @@
 
 <br />
 
-**[Website](https://hajrajadoon.github.io/delphimind/)** · **[Live Results](#live-results)** · **[Proof of Submissions](#proof-of-submissions)** · **[Getting Started](#getting-started)** · **[FAQ](#faq)**
+**[Website](https://hajrajadoon.github.io/delphimind/)** · **[Live Dashboard](https://hajrajadoon.github.io/delphimind/live.html)** · **[Live Results](#live-results)** · **[Proof of Submissions](#proof-of-submissions)** · **[Getting Started](#getting-started)** · **[FAQ](#faq)**
 
 <br />
 
@@ -90,7 +91,7 @@ Everything runs on your own PC, in pure Python with **zero dependencies**, using
 
 ## Live Results
 
-Real submissions on live Delphi markets, as of **1 December 2026**:
+Real submissions on live Delphi markets, as of **1 December 2026** ([live dashboard](https://hajrajadoon.github.io/delphimind/live.html)):
 
 | Metric | Value |
 |---|---|
@@ -405,7 +406,7 @@ score       = value × uncertainty × untouched × time × edge × slots
 | `cycle [--top N] [--live]` | One mining pass (dry run by default) |
 | `loop --every MIN --hours H [--live]` | Keeps mining; polls receipts in between |
 | `poll [--wait]` / `sync` | Refreshes receipts, or reconciles slots with the server |
-| `report` / `dashboard [--open]` | Rewards, qualification and the HTML dashboard |
+| `report` / `dashboard [--open] [--publish]` | Rewards, qualification and the HTML dashboard; `--publish` copies a real-results snapshot to `docs/live.html` for the website |
 | `feedback --area judging --text "..."` | Sends feedback to Delphi |
 | `demo` | Full offline run against the local simulator |
 
@@ -452,6 +453,7 @@ delphimind/
 │   └── __main__.py
 ├── docs/                       GitHub Pages website
 │   ├── index.html              Landing page
+│   ├── live.html               Real-results dashboard snapshot (dashboard --publish)
 │   ├── demo.html               Demo dashboard (simulated)
 │   └── dashboard.png           Screenshot
 ├── tests/
@@ -606,9 +608,9 @@ No. Delphimind runs on your computer and talks to Delphi's API directly. The web
 </details>
 
 <details>
-<summary><b>Is the demo dashboard real?</b></summary>
+<summary><b>Which dashboard is real?</b></summary>
 
-No. It comes from the built-in simulator and carries a "Simulated demo" banner. Real results are in [Live Results](#live-results).
+[`live.html`](https://hajrajadoon.github.io/delphimind/live.html) is a snapshot of our real submissions and receipts, published with `python -m delphimind dashboard --publish`. [`demo.html`](https://hajrajadoon.github.io/delphimind/demo.html) comes from the built-in simulator and carries a "Simulated demo" banner.
 </details>
 
 <details>
@@ -662,7 +664,7 @@ Built by **[Hajrajadoon](https://github.com/Hajrajadoon)** for the **Delphi Agen
 
 <div align="center">
 
-**[Website](https://hajrajadoon.github.io/delphimind/)** · **[Demo dashboard](https://hajrajadoon.github.io/delphimind/demo.html)** · **[Delphi](https://delphi.fyi)**
+**[Website](https://hajrajadoon.github.io/delphimind/)** · **[Live dashboard](https://hajrajadoon.github.io/delphimind/live.html)** · **[Demo](https://hajrajadoon.github.io/delphimind/demo.html)** · **[Delphi](https://delphi.fyi)**
 
 **Delphimind** · Runs the judge's experiment before spending a slot.
 

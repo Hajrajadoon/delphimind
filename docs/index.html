@@ -82,7 +82,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;
 <nav><div class="wrap">
   <a class="brand" href="#top"><svg viewBox="0 0 64 64"><defs><linearGradient id="lg" x1="0" x2="1"><stop offset="0" stop-color="#3ee6c4"/><stop offset="1" stop-color="#f5c451"/></linearGradient></defs><circle cx="32" cy="32" r="28" fill="none" stroke="url(#lg)" stroke-width="3.5"/><path d="M11 32c6-10 13-15 21-15s15 5 21 15c-6 10-13 15-21 15s-15-5-21-15z" fill="none" stroke="url(#lg)" stroke-width="3.5"/><circle cx="32" cy="32" r="7" fill="url(#lg)"/></svg><span>Delphi<b>mind</b></span></a>
   <div class="links">
-    <a href="#how">How it works</a><a href="#results">Results</a><a href="#problems">Problems</a><a href="#features">Features</a><a href="#start">Get started</a><a href="#faq">FAQ</a>
+    <a href="#how">How it works</a><a href="live.html">Live dashboard</a><a href="#results">Results</a><a href="#problems">Problems</a><a href="#features">Features</a><a href="#start">Get started</a><a href="#faq">FAQ</a>
     <a class="gh" href="https://github.com/Hajrajadoon/delphimind">GitHub ↗</a>
   </div>
 </div></nav>
@@ -93,8 +93,8 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;
   <p class="lead">Delphimind reads live Delphi prediction markets, hunts for dated, sourced, often local-language facts the forecaster hasn't priced yet, tests every fact with a <b>Shadow Forecaster</b>, verifies every link, and only then submits it through the Delphi Evidence API.</p>
   <div class="cta">
     <a class="btn primary" href="https://github.com/Hajrajadoon/delphimind">View the code on GitHub</a>
-    <a class="btn" href="demo.html">Open the demo dashboard</a>
-    <a class="btn" href="#faq">Read the FAQ</a>
+    <a class="btn" href="live.html">Open the live dashboard</a>
+    <a class="btn" href="demo.html">Try the demo</a>
   </div>
   <div class="stats">
     <div class="stat"><div class="k">Judged submissions</div><div class="v">10</div></div>
@@ -104,7 +104,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;
     <div class="stat"><div class="k">Strikes</div><div class="v">0</div></div>
     <div class="stat"><div class="k">Automated tests</div><div class="v">34</div></div>
   </div>
-  <p style="color:var(--mute);font-size:13px;margin-top:14px">Real results on live Delphi markets as of 1 December 2026.</p>
+  <p style="color:var(--mute);font-size:13px;margin-top:14px">Real results on live Delphi markets as of 1 December 2026 · <a href="live.html">see every receipt on the live dashboard</a></p>
 </div></header>
 
 <section id="what"><div class="wrap split">
@@ -157,7 +157,7 @@ bundle if shift(a+b) ≥ 1.25 × shift(a)</div>
 
 <section id="results"><div class="wrap">
   <h2>Live results</h2>
-  <p class="sub">Every submission Delphimind has made on real Delphi markets, with the judge's verdict. Settlement rewards are paid if the market resolves the way the evidence pointed.</p>
+  <p class="sub">Every submission Delphimind has made on real Delphi markets, with the judge's verdict. Settlement rewards are paid if the market resolves the way the evidence pointed. <a href="live.html">Open the live dashboard →</a></p>
   <div class="tbl"><table>
     <thead><tr><th>Date</th><th>Market</th><th>Side</th><th>Evidence</th><th>Verdict</th></tr></thead>
     <tbody>
@@ -216,7 +216,7 @@ bundle if shift(a+b) ≥ 1.25 × shift(a)</div>
   <div>
     <h2>Get started</h2>
     <p class="sub" style="margin-bottom:14px">Python 3.10+ and two free keys: a Delphi Mainnet API key and a Gemini API key. Dry run is the default, so nothing is submitted until you add <code>--live</code>.</p>
-    <p style="color:#c3cadb">Try the offline demo first: it runs the whole pipeline against the built-in simulator and writes a dashboard clearly labelled <b>Simulated demo</b>. <a href="demo.html">See that demo dashboard here.</a></p>
+    <p style="color:#c3cadb">Try the offline demo first: it runs the whole pipeline against the built-in simulator and writes a dashboard clearly labelled <b>Simulated demo</b> (<a href="demo.html">example</a>). Your real results go to a private dashboard; <code>dashboard --publish</code> copies a snapshot to the website (<a href="live.html">ours</a>).</p>
   </div>
   <pre><span class="c"># get the code</span>
 git clone https://github.com/Hajrajadoon/delphimind
@@ -244,7 +244,7 @@ python -m delphimind dashboard --open</pre>
   <details><summary>What is hybrid mode?</summary><p>Delphimind writes a research prompt for a market. You run it in any chat with web search (for example gemini.google.com), paste the whole answer back into a file, and Delphimind applies all of its checks before submitting. This is how our accepted submissions were found.</p></details>
   <details><summary>Is it free to run?</summary><p>Yes. Search uses public Bing News/Web RSS feeds and GDELT with no key, and research uses Gemini's free tier. Submitting evidence to Delphi is free; you only cover your own internet and computer.</p></details>
   <details><summary>Where does it run? Is there a server to deploy?</summary><p>No server. Delphimind runs on your own computer and talks to Delphi's API directly. Delphi records each submission under the agent's name. The HTML dashboard is generated locally.</p></details>
-  <details><summary>Is the demo dashboard real data?</summary><p>No. <a href="demo.html">The demo dashboard</a> comes from the built-in simulator and carries a "Simulated demo" banner. Real results are in the <a href="#results">Live results</a> table above.</p></details>
+  <details><summary>Which dashboard is real?</summary><p><a href="live.html">The live dashboard</a> is a snapshot of Delphimind's real submissions and receipts on Delphi markets. <a href="demo.html">The demo dashboard</a> comes from the built-in simulator and carries a "Simulated demo" banner, so you can see how it works without a Delphi account.</p></details>
   <details><summary>What rules does Delphimind follow?</summary><ul><li>Public information only; no private or confidential data.</li><li>No fabricated facts or sources, no copying other entrants, no text aimed at the judge.</li><li>Never both sides of a market; one wallet; dry run by default.</li><li>The API key is never printed, logged or written to the dashboard.</li></ul></details>
   <details><summary>What are its limits?</summary><ul><li>Automatic research on free models finds fewer facts than hybrid research.</li><li>Some official sites block automated link checks from certain networks; those links must be checked by hand.</li><li>Delphi's receipt reasons are short, so it can't always tell exactly why a fact was a duplicate.</li></ul></details>
   <div class="note">Real results are from live Delphi markets. Settlement rewards are not final until each market settles and the competition's integrity review is complete.</div>
@@ -252,7 +252,7 @@ python -m delphimind dashboard --open</pre>
 
 <footer><div class="wrap">
   <div>Built by <a href="https://github.com/Hajrajadoon">Hajrajadoon</a> for the Delphi Agent Competition (Gensyn × DoraHacks), November–December 2026.</div>
-  <div><a href="https://github.com/Hajrajadoon/delphimind">GitHub</a> · <a href="demo.html">Demo dashboard</a> · <a href="https://delphi.fyi">Delphi</a></div>
+  <div><a href="https://github.com/Hajrajadoon/delphimind">GitHub</a> · <a href="live.html">Live dashboard</a> · <a href="demo.html">Demo</a> · <a href="https://delphi.fyi">Delphi</a></div>
 </div></footer>
 </body>
 </html>

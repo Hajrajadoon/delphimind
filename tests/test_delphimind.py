@@ -338,6 +338,9 @@ class TestAgent(SimCase):
             self.assertIn('"simulated": false', html)
             self.assertFalse(any(e.get("event") == "receipt" and not e.get("verdict") for e in a.ledger.events()))
             self.assertNotIn(sim.SIM_KEY, html)
+            pub = render(a, Path(d) / "live.html", label="live results snapshot").read_text(encoding="utf-8")
+            self.assertIn("live results snapshot", pub)
+            self.assertIn('rel="icon"', pub)
             # ledger survives a restart
             b = self.make_agent("live", d)
             self.assertEqual(len(b.ledger.state["submissions"]), len(self.state.subs))

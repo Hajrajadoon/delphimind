@@ -13,6 +13,7 @@ TEMPLATE = r"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Delphimind · Mission Control</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2728%27 fill=%27none%27 stroke=%27%233ee6c4%27 stroke-width=%274%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%278%27 fill=%27%23f5c451%27/%3E%3C/svg%3E">
 <style>
 :root{--bg:#07090f;--panel:#0e1320;--line:#1c2438;--ink:#e8ecf5;--mute:#8a94ad;--gold:#f5c451;--teal:#3ee6c4;--red:#ff6b7a;--blue:#6ea8ff}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(1200px 600px at 80% -10%,#1a1f3a 0,transparent 60%),var(--bg);color:var(--ink);font:14px/1.5 ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
@@ -45,7 +46,7 @@ footer{color:var(--mute);font-size:12px;padding:0 36px 30px}
 <header>
 <svg class="logo" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#3ee6c4"/><stop offset="1" stop-color="#f5c451"/></linearGradient></defs>
 <circle cx="32" cy="32" r="29" fill="none" stroke="url(#g)" stroke-width="3"/><path d="M12 32c6-10 14-15 20-15s14 5 20 15c-6 10-14 15-20 15s-14-5-20-15z" fill="none" stroke="url(#g)" stroke-width="3"/><circle cx="32" cy="32" r="7" fill="url(#g)"/></svg>
-<div><h1>Delphi<span>mind</span></h1><div class="sub">Evidence-mining agent · Delphi Agent Competition · generated __GENERATED__</div></div>
+<div><h1>Delphi<span>mind</span></h1><div class="sub">Evidence-mining agent · Delphi Agent Competition · __LABEL__ · generated __GENERATED__</div></div>
 </header>
 <div class="wrap">
 <div id="simbanner" style="display:none;border:1px solid #f5c451;background:#2a2210;color:#f5c451;border-radius:12px;padding:12px 16px;font-weight:600">
@@ -119,7 +120,7 @@ def _event_text(e: dict) -> str:
     return json.dumps(rest, default=str)[:140]
 
 
-def render(agent, out: Path | None = None) -> Path:
+def render(agent, out: Path | None = None, label: str = "") -> Path:
     from . import __version__
     led = agent.ledger
     out = out or (agent.cfg.data_dir / "dashboard.html")
@@ -155,7 +156,10 @@ def render(agent, out: Path | None = None) -> Path:
             "simulated": bool(led.state.get("simulated"))}
     payload = json.dumps(data, default=str).replace("</", "<\\/")
     gen = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+    if not label:
+        label = "SIMULATED DEMO" if data["simulated"] else "real results"
     page = (TEMPLATE.replace("__DATA__", payload).replace("__GENERATED__", html.escape(gen))
+            .replace("__LABEL__", html.escape(label))
             .replace("__VERSION__", html.escape(__version__)))
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(page, encoding="utf-8")
