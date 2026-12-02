@@ -425,7 +425,7 @@ class Agent:
         return updated
 
     # -------------------------------------------------------------- cycle
-    def cycle(self, top: int | None = None) -> dict:
+    def cycle(self, top: int | None = None, only: list[str] | None = None) -> dict:
         top = top or self.cfg.top_markets
         summary = {"researched": 0, "plans": 0, "submitted": 0, "drafts": 0, "stopped": None}
         say(f"DelphiMind cycle | mode={self.cfg.mode} backend={self.cfg.backend}")
@@ -442,8 +442,19 @@ class Agent:
                 say(f"  (sync skipped: {e.code})")
         self.load_markets()
         ranked = self.triage()
-        say(f"  {len(self.markets)} markets, {len(ranked)} open & eligible; researching top {min(top, len(ranked))}")
-        for r in ranked[:top]:
+        chosen = ranked[:top]
+        # Markets you researched by hand (data/candidates/<address>.json) are always included.
+        cand_dir = self.cfg.data_dir / "candidates"
+        saved = {p.stem.lower() for p in cand_dir.glob("*.json")} if cand_dir.is_dir() else set()
+        extra = [r for r in ranked[top:] if r.market.address in saved]
+        if only:
+            pref = [o.lower() for o in only]
+            chosen = [r for r in ranked if any(r.market.address.startswith(x) for x in pref)]
+            extra = []
+        say(f"  {len(self.markets)} markets, {len(ranked)} open & eligible; researching "
+            + (f"{len(chosen)} chosen market(s)" if only else f"top {min(top, len(ranked))}")
+            + (f" + {len(extra)} with your saved research" if extra else ""))
+        for r in chosen + extra:
             m = r.market
             slots_left = r.slots_left
             if self.client and self.cfg.mode == "live":

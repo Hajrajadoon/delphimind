@@ -309,6 +309,24 @@ class TestAgent(SimCase):
             self.assertEqual(len(p2), 1, "second run must reuse the cached shadow score")
             self.assertAlmostEqual(p1[0].shadow.shift, p2[0].shadow.shift)
 
+    def test_saved_research_always_included_and_market_filter(self):
+        with tempfile.TemporaryDirectory() as d:
+            a = self.make_agent("dry", d)
+            a.link_checker = lambda u: (True, u, "HTTP 200")
+            ms = a.load_markets()
+            ranked = a.triage()
+            last = ranked[-1].market
+            (Path(d) / "candidates" / f"{last.address}.json").write_text(
+                json.dumps({"candidates": [good_cand()]}), encoding="utf-8")
+            seen = []
+            orig = a.research
+            a.research = lambda m: (seen.append(m.address), orig(m))[1]
+            a.cycle(top=1)
+            self.assertIn(last.address, seen, "hand-researched market must be included beyond --top")
+            seen.clear()
+            a.cycle(top=5, only=[last.address[:12]])
+            self.assertEqual(seen, [last.address])
+
     def test_live_requires_terms(self):
         with tempfile.TemporaryDirectory() as d:
             a = self.make_agent("live", d)

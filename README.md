@@ -15,7 +15,7 @@
 [![Demo](https://img.shields.io/badge/Demo-simulated-8a94a7?style=for-the-badge)](https://hajrajadoon.github.io/delphimind/demo.html)
 ![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)
 ![Dependencies](https://img.shields.io/badge/dependencies-zero-8a94a7?style=for-the-badge)
-![Tests](https://img.shields.io/badge/tests-34%20passing-2ea44f?style=for-the-badge)
+![Tests](https://img.shields.io/badge/tests-35%20passing-2ea44f?style=for-the-badge)
 ![API](https://img.shields.io/badge/Delphi%20Evidence%20API-v1-6ea8ff?style=for-the-badge)
 ![License](https://img.shields.io/badge/license-MIT-blue?style=for-the-badge)
 
@@ -101,7 +101,7 @@ Real submissions on live Delphi markets, as of **1 December 2026** ([live dashbo
 | Settlement upside | up to **$30** if both markets settle the way the evidence points |
 | Duplicates | 8 (the forecaster already had the fact) |
 | Strikes / quality or manipulation flags | **0** |
-| Automated tests | 34 passing |
+| Automated tests | 35 passing |
 
 **What the verdicts taught us:**
 
@@ -175,7 +175,7 @@ Row 6 shows the pattern we now optimize for: **a German-language federal forecas
 - **🔁 Crash-safe:** idempotent submits, backoff retries, `Retry-After`-aware polling, atomic local ledger.
 - **🧠 Receipts → lessons:** every verdict is stored and fed into the next research prompt.
 - **🖥️ Mission control:** an offline HTML dashboard with rewards, qualification, market radar, live activity and receipts.
-- **🧪 Local simulator + 34 tests:** a full Delphi API simulator; real markets are never touched by tests or the demo.
+- **🧪 Local simulator + 35 tests:** a full Delphi API simulator; real markets are never touched by tests or the demo.
 - **📦 Zero dependencies:** pure Python standard library; all 8 Evidence API routes plus the feedback API.
 
 ---
@@ -422,7 +422,7 @@ score       = value × uncertainty × untouched × time × edge × slots
 | **Models** | Gemini 3.x free tier with fallback chain (optional: Claude) |
 | **State** | `data/state.json` (atomic writes) + `data/ledger.jsonl` (append-only) |
 | **Dashboard** | Self-contained HTML, no CDN |
-| **Testing** | `unittest` with a local Delphi API simulator and fake model servers, 34 tests |
+| **Testing** | `unittest` with a local Delphi API simulator and fake model servers, 35 tests |
 | **Website** | Static HTML on GitHub Pages (`docs/`) |
 
 ---
@@ -457,7 +457,7 @@ delphimind/
 │   ├── demo.html               Demo dashboard (simulated)
 │   └── dashboard.png           Screenshot
 ├── tests/
-│   └── test_delphimind.py      34 tests
+│   └── test_delphimind.py      35 tests
 ├── .env.example                Settings template (copy to .env)
 ├── AGENT_PROMPT.md             Hybrid / no-key workflow
 ├── README.md · LICENSE
@@ -497,7 +497,7 @@ DELPHIMIND_MODE=dry
 
 ```bash
 python -m delphimind demo     # full pipeline against the built-in simulator
-python -m unittest discover -s tests -v    # expected: 34 tests OK
+python -m unittest discover -s tests -v    # expected: 35 tests OK
 ```
 
 ### Mine Real Markets
@@ -629,7 +629,7 @@ Yes. Search needs no key, Gemini has a free tier, and submitting evidence to Del
 - [x] Free research: Bing/GDELT self-search + Gemini fallback chain
 - [x] Hybrid research mode with automatic link cleaning
 - [x] Dry run = live run caching
-- [x] Mission-control dashboard, local simulator, 34 tests
+- [x] Mission-control dashboard, local simulator, 35 tests
 - [x] Live submissions on real markets: 10 judged, 2 accepted
 - [ ] **Source-novelty check:** search English news for a fact before submitting, to predict duplicates
 - [ ] **Release-calendar watcher:** wake up the moment a sub-release (e.g. Istanbul ITO) is published

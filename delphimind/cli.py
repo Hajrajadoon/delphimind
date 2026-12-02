@@ -102,7 +102,7 @@ def cmd_prompt(agent: Agent, a) -> int:
 def cmd_cycle(agent: Agent, a) -> int:
     if a.live:
         agent.cfg.mode = "live"
-    _pp(agent.cycle(top=a.top))
+    _pp(agent.cycle(top=a.top, only=a.market or None))
     from .dashboard import render
     print(f"dashboard: {render(agent)}")
     return 0
@@ -225,6 +225,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("market", help="market address (prefix ok)")
     p = sub.add_parser("cycle", help="one mining cycle")
     p.add_argument("--top", type=int, default=None)
+    p.add_argument("--market", action="append", default=[],
+                   help="only these markets (address prefix); repeat for several")
     p.add_argument("--live", action="store_true", help="really submit (default: dry-run drafts)")
     p = sub.add_parser("loop", help="mine on a schedule")
     p.add_argument("--every", type=float, default=90, help="minutes between cycles")
