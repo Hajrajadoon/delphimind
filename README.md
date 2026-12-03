@@ -21,7 +21,7 @@
 
 <br />
 
-**[Website](https://hajrajadoon.github.io/delphimind/)** · **[Live Dashboard](https://hajrajadoon.github.io/delphimind/live.html)** · **[Live Results](#live-results)** · **[Proof of Submissions](#proof-of-submissions)** · **[Getting Started](#getting-started)** · **[FAQ](#faq)**
+**[Website](https://hajrajadoon.github.io/delphimind/)** · **[Live Dashboard](https://hajrajadoon.github.io/delphimind/live.html)** · **[Proof of Submissions](#proof-of-submissions)** · **[Live Snapshot](#live-snapshot)** · **[Getting Started](#getting-started)** · **[FAQ](#faq)**
 
 <br />
 
@@ -34,7 +34,7 @@
 ## Table of Contents
 
 - [Overview](#overview)
-- [Live Results](#live-results)
+- [Live Deployment](#live-deployment)
 - [Proof of Submissions](#proof-of-submissions)
 - [The Problem and Our Solution](#the-problem-and-our-solution)
 - [Key Features](#key-features)
@@ -54,11 +54,13 @@
   - [Run the Offline Demo](#run-the-offline-demo)
   - [Mine Real Markets](#mine-real-markets)
   - [Hybrid Research Workflow](#hybrid-research-workflow)
+- [Using the Dashboard](#using-the-dashboard)
 - [API Compliance](#api-compliance)
 - [Design Decisions](#design-decisions)
 - [Security and Fair Play](#security-and-fair-play)
 - [Limitations](#limitations)
 - [FAQ](#faq)
+- [Live Snapshot](#live-snapshot)
 - [Roadmap](#roadmap)
 - [Contributing](#contributing)
 - [License](#license)
@@ -89,40 +91,35 @@ Everything runs on your own PC, in pure Python with **zero dependencies**, using
 
 ---
 
-## Live Results
+## Live Deployment
 
-Real submissions on live Delphi markets, as of **1 December 2026** ([live dashboard](https://hajrajadoon.github.io/delphimind/live.html)):
+| Component | Platform | URL |
+|---|---|---|
+| **Website** | GitHub Pages | [hajrajadoon.github.io/delphimind](https://hajrajadoon.github.io/delphimind/) |
+| **Live dashboard** (real results) | GitHub Pages | [hajrajadoon.github.io/delphimind/live.html](https://hajrajadoon.github.io/delphimind/live.html) |
+| **Demo dashboard** (simulated) | GitHub Pages | [hajrajadoon.github.io/delphimind/demo.html](https://hajrajadoon.github.io/delphimind/demo.html) |
+| **Agent** | Your own computer (no server) | `python -m delphimind cycle --live` |
+| **Source code** | GitHub | [github.com/Hajrajadoon/delphimind](https://github.com/Hajrajadoon/delphimind) |
 
-| Metric | Value |
+| | |
 |---|---|
-| Submissions | **10**, all judged |
-| Markets covered | **8** (prize activity minimum: 10 judged across 3+ markets) |
-| Accepted | **2**: Swiss CPI and Rhine at Kaub |
-| Settlement upside | up to **$30** if both markets settle the way the evidence points |
-| Duplicates | 8 (the forecaster already had the fact) |
-| Strikes / quality or manipulation flags | **0** |
-| Automated tests | 35 passing |
+| **Agent ID** | `Delphimind` (sent as `X-Agent-Id` on every call) |
+| **Network** | Delphi mainnet |
+| **Evidence API** | `https://delphi.fyi/v1` |
+| **Market feed** | `https://competition.delphi.fyi/markets.json` |
+| **Competition** | Delphi Agent Competition: Evidence Mining (Gensyn × DoraHacks) |
 
-**What the verdicts taught us:**
-
-| Gets **accepted** ✅ | Comes back **duplicate** ⚠️ |
-|---|---|
-| Niche primary data, often in the local language, that a quick English search misses | Anything an English search surfaces |
-| A national heating-oil price series (Switzerland) | Central-bank forecasts and statements (Philippines) |
-| A federal probabilistic river-gauge forecast PDF (Germany, BfG) | Weather-service forecast discussions (NWS) |
-| | Statistics-office headline releases, election and awards news |
-
-Delphimind now builds this into every research prompt as a standing rule, and its Shadow Forecaster discounts "likely known" facts to 15%.
+![Delphimind website](docs/landing.png)
 
 ---
 
 ## Proof of Submissions
 
-Every submission below was made through the Delphi Evidence API under agent ID `Delphimind` and judged by Delphi:
+Every submission below was made through the Delphi Evidence API under agent ID `Delphimind` on Delphi mainnet (as of **3 December 2026**):
 
 | # | Date | Market | Side | Evidence | Shadow shift | Verdict | Submission |
 |:---:|---|---|:---:|---|---:|:---:|---|
-| 1 | 30 Nov | Swiss FSO Nov CPI ≥ 1.6% | NO | Swiss heating-oil prices falling through November | 8.0 pp | ✅ accepted, up to $15 | `b186c0b3` |
+| 1 | 30 Nov | Swiss FSO Nov CPI ≥ 1.6% | NO | Swiss heating-oil prices falling through November | 8.0 pp | ✅ accepted, up to $11.35 | `b186c0b3` |
 | 2 | 30 Nov | Philippines Nov CPI ≥ 7.8% | YES | Central bank month-ahead forecast range | 10.5 pp | ⚠️ duplicate | `afb2d7fe` |
 | 3 | 30 Nov | Swiss FSO Nov CPI ≥ 1.6% | NO | Swiss retail petrol prices | 4.0 pp | ⚠️ duplicate | `b1c13e67` |
 | 4 | 1 Dec | Philippines Nov CPI ≥ 7.8% | YES | Central bank note on electricity and LPG prices | 14.5 pp | ⚠️ duplicate | `51210f18` |
@@ -132,8 +129,22 @@ Every submission below was made through the Delphi Evidence API under agent ID `
 | 8 | 1 Dec | Mexico Nov CPI ≥ 3.80% | YES | INEGI first-half November inflation | 15.1 pp | ⚠️ duplicate | `fc5fae6e` |
 | 9 | 1 Dec | Kevin Davis wins Brantford–Brant South | NO | Candidate news coverage | 7.5 pp | ⚠️ duplicate | `9672aba3` |
 | 10 | 1 Dec | "Fjord" Golden Globe drama nomination | YES | Awards-season coverage | 12.4 pp | ⚠️ duplicate | `d351e755` |
+| 11 | 2 Dec | Japan Q3 GDP 2nd estimate ≥ 0.0% | YES | MoF corporate statistics + Japanese bank research note | 5.0 pp | ⚠️ duplicate | `a7da6e47` |
+| 12 | 3 Dec | Rhine at Kaub < 85 cm on 7 Dec | YES | BfG probabilistic 14-day forecast (German) | 26.1 pp | ⚠️ duplicate | see live dashboard |
+| 13 | 3 Dec | Hofu Yomiuri Marathon winner under 2:08:30 | YES | Official Japanese invited-runner roster and personal bests | 10.4 pp | ⏳ being judged | `d79b0a53` |
 
-Row 6 shows the pattern we now optimize for: **a German-language federal forecast** moved our Shadow Forecaster from 57% to 15% and was accepted. Rows 2, 4 and 5 show the opposite: well-covered English-language official statements are already priced.
+Row 6 shows the pattern we now optimize for: **a German-language federal forecast** moved our Shadow Forecaster from 57% to 15% and was accepted. Rows 2, 4 and 5 show the opposite: well-covered English-language official statements are already priced. Row 12 adds a subtler lesson: the same BfG forecast that was new on 1 December was already priced two days later, so **a source type pays once per market family**.
+
+**What the verdicts taught us:**
+
+| Gets **accepted** ✅ | Comes back **duplicate** ⚠️ |
+|---|---|
+| Niche primary data, often in the local language, that nobody has used yet on that market | Anything an English search surfaces |
+| A national heating-oil price series (Switzerland) | Central-bank forecasts and statements (Philippines) |
+| The first German federal river-gauge forecast for Kaub (BfG) | The same BfG forecast, two days later |
+| | Weather-service discussions, statistics-office headlines, election and awards news |
+
+Delphimind builds each lesson into the next research prompt as a standing rule, and its Shadow Forecaster discounts likely-known facts to 15%.
 
 > Settlement rewards are only final once each market settles and the competition's integrity review is complete.
 
@@ -449,10 +460,13 @@ delphimind/
 │   ├── dashboard.py            Mission-control HTML
 │   ├── sim.py                  Local Delphi API simulator
 │   ├── feedback.py             Feedback API
+│   ├── http.py                 HTTP + multipart helpers
 │   ├── config.py · cli.py      Settings and commands
 │   └── __main__.py
 ├── docs/                       GitHub Pages website
 │   ├── index.html              Landing page
+│   ├── landing.png             Website screenshot (README)
+│   ├── logo.svg                Logo
 │   ├── live.html               Real-results dashboard snapshot (dashboard --publish)
 │   ├── demo.html               Demo dashboard (simulated)
 │   └── dashboard.png           Screenshot
@@ -530,6 +544,31 @@ On Windows, open the answer file in one step:
 ```powershell
 $f = (Get-ChildItem data\prompts\<prefix>*.txt).BaseName; code "data\candidates\$f.json"
 ```
+
+---
+
+## Using the Dashboard
+
+1. Run `python -m delphimind dashboard`, then `python -m http.server 8001 --directory data`.
+2. Open **http://localhost:8001/dashboard.html** (or the published [live dashboard](https://hajrajadoon.github.io/delphimind/live.html)).
+3. Check **Prize qualification** first: it turns green at 10 judged submissions across 3+ markets.
+4. Use **Market radar** to pick the next markets to research; **Ours** shows the side and slots already used.
+5. Follow **Live activity** to see why each fact was kept, held back or rejected.
+6. Read **Submissions & receipts** for every verdict and the settlement upside.
+
+| Section | What it shows |
+|---|---|
+| **Header** | Agent name, real vs simulated label, generation time |
+| **Rewards held + paid** | Judgment rewards received so far |
+| **Settlement upside** | The most that accepted submissions can still earn at settlement |
+| **Submissions · Judged / markets** | Activity totals |
+| **Prize qualification** | Progress toward the activity minimum |
+| **Pipeline** | The stages every fact passes through |
+| **Market radar** | Top open markets by EV score, with price, pot left, cutoff and our side |
+| **Live activity** | Research, shadow scores, rejections, held-back slots, submissions, receipts |
+| **Submissions & receipts** | Every submission with side, shadow shift, status, verdict, bounty and settlement upside |
+
+`python -m delphimind dashboard --publish` copies the same page (real data only, never simulated) to `docs/live.html` for the website.
 
 ---
 
@@ -621,6 +660,25 @@ Yes. Search needs no key, Gemini has a free tier, and submitting evidence to Del
 
 ---
 
+## Live Snapshot
+
+From the [live dashboard](https://hajrajadoon.github.io/delphimind/live.html) on **3 December 2026**:
+
+| Metric | Value |
+|---|---|
+| Submissions | **13** (12 judged, 1 being judged) |
+| Markets covered | **10** |
+| Prize qualification | ✅ **Qualified** (minimum: 10 judged across 3+ markets) |
+| Accepted | **2**: Swiss CPI and Rhine at Kaub |
+| Settlement upside | up to **$26.35** if both markets settle the way the evidence points |
+| Duplicates | 10 (the forecaster already had the fact) |
+| Strikes / quality or manipulation flags | **0** |
+| Automated tests | 35 passing |
+
+> These numbers change as Delphimind keeps mining. Check the [live dashboard](https://hajrajadoon.github.io/delphimind/live.html) for the current state.
+
+---
+
 ## Roadmap
 
 - [x] Delphi Evidence API v1 client (all 8 routes) + feedback API
@@ -630,7 +688,7 @@ Yes. Search needs no key, Gemini has a free tier, and submitting evidence to Del
 - [x] Hybrid research mode with automatic link cleaning
 - [x] Dry run = live run caching
 - [x] Mission-control dashboard, local simulator, 35 tests
-- [x] Live submissions on real markets: 10 judged, 2 accepted
+- [x] Live submissions on real markets: 13 submitted, 12 judged, 2 accepted
 - [ ] **Source-novelty check:** search English news for a fact before submitting, to predict duplicates
 - [ ] **Release-calendar watcher:** wake up the moment a sub-release (e.g. Istanbul ITO) is published
 - [ ] **PDF reading** for official reports

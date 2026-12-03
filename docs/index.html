@@ -2,226 +2,422 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Delphimind: evidence-mining agent for Delphi</title>
-<meta name="description" content="Delphimind finds dated, sourced facts that Delphi's forecaster has not priced yet, tests them with a Shadow Forecaster before spending a slot, and submits them through the Delphi Evidence API.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Delphimind · Evidence-mining agent for Delphi prediction markets</title>
+<meta name="description" content="Delphimind finds dated, sourced facts that Delphi's forecaster hasn't priced yet, tests each one with a Shadow Forecaster before spending a slot, verifies every link, and submits through the Delphi Evidence API.">
+<meta name="theme-color" content="#07090f">
+<meta property="og:title" content="Delphimind · Evidence-mining agent for Delphi">
+<meta property="og:description" content="Runs the judge's experiment before spending a slot. Built for the Delphi Agent Competition (Gensyn × DoraHacks).">
+<meta property="og:type" content="website">
 <link rel="icon" href="logo.svg">
 <style>
-:root{--bg:#07090f;--panel:#0e1320;--panel2:#111829;--line:#1c2438;--ink:#e8ecf5;--mute:#8a94ad;--gold:#f5c451;--teal:#3ee6c4;--red:#ff6b7a;--blue:#6ea8ff;--max:1120px}
-*{box-sizing:border-box}html{scroll-behavior:smooth}
-body{margin:0;background:radial-gradient(1100px 600px at 85% -10%,#1a1f3a 0,transparent 60%),radial-gradient(900px 500px at -10% 30%,#0d2a2a 0,transparent 55%),var(--bg);color:var(--ink);font:16px/1.65 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-a{color:var(--teal);text-decoration:none}a:hover{text-decoration:underline}
-.wrap{max-width:var(--max);margin:0 auto;padding:0 24px}
-nav{position:sticky;top:0;z-index:10;background:rgba(7,9,15,.82);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-nav .wrap{display:flex;align-items:center;gap:18px;height:64px}
-nav .brand{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--ink);font-size:19px}
-nav .brand b{color:var(--gold)}nav .brand svg{width:34px;height:34px}
-nav .links{margin-left:auto;display:flex;gap:20px;font-size:14px}nav .links a{color:var(--mute)}nav .links a:hover{color:var(--ink);text-decoration:none}
-@media(max-width:820px){nav .links a:not(.gh){display:none}}
-.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border-radius:12px;font-weight:600;font-size:15px;border:1px solid var(--line);color:var(--ink);background:var(--panel)}
-.btn:hover{text-decoration:none;border-color:#2c3a5a}
-.btn.primary{background:linear-gradient(90deg,var(--teal),var(--gold));color:#07120f;border:0}
-header.hero{padding:88px 0 56px;text-align:center}
-.pill{display:inline-block;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--mute);font-size:13px;margin-bottom:22px}
-.pill b{color:var(--teal)}
-h1{font-size:clamp(34px,5.4vw,58px);line-height:1.08;margin:0 0 18px;letter-spacing:-.5px}
-h1 .grad{background:linear-gradient(90deg,var(--teal),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
-.lead{max-width:760px;margin:0 auto 30px;color:#c3cadb;font-size:clamp(16px,2vw,19px)}
-.cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin:52px auto 0;max-width:980px}
-.stat{background:linear-gradient(180deg,var(--panel2),#0c111d);border:1px solid var(--line);border-radius:16px;padding:18px}
-.stat .v{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums}.stat .k{color:var(--mute);font-size:12.5px;text-transform:uppercase;letter-spacing:.8px}
-.v.teal{color:var(--teal)}.v.gold{color:var(--gold)}
-section{padding:72px 0;border-top:1px solid #121a2b}
-h2{font-size:clamp(26px,3.4vw,36px);margin:0 0 10px;letter-spacing:-.3px}
-.sub{color:var(--mute);max-width:760px;margin:0 0 34px}
-.grid{display:grid;gap:16px}.g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}.g3{grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
-.card{background:linear-gradient(180deg,var(--panel2),#0c111d);border:1px solid var(--line);border-radius:16px;padding:22px}
-.card h3{margin:0 0 8px;font-size:18px}.card p{margin:0;color:#c3cadb;font-size:15px}
-.ico{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:20px;margin-bottom:12px;background:#121c30;border:1px solid var(--line)}
-.steps{counter-reset:s;display:grid;gap:14px;grid-template-columns:repeat(3,1fr)}@media(max-width:900px){.steps{grid-template-columns:repeat(2,1fr)}}@media(max-width:560px){.steps{grid-template-columns:1fr}}
-.step{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px 18px 18px}
-.step::before{counter-increment:s;content:"0" counter(s);font-weight:800;font-size:13px;color:var(--gold);letter-spacing:1px}
-.step h4{margin:6px 0 6px;font-size:16px}.step p{margin:0;color:var(--mute);font-size:14px}
-.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin-top:28px;color:var(--mute);font-size:13px}
-.flow span{border:1px solid var(--line);background:#0b1020;color:var(--ink);padding:7px 11px;border-radius:10px}
-.split{display:grid;grid-template-columns:1.1fr .9fr;gap:28px;align-items:center}@media(max-width:900px){.split{grid-template-columns:1fr}}
-.formula{white-space:pre;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;background:#0b1020;border:1px solid var(--line);border-radius:14px;padding:18px;color:#d7def0;font-size:14px;line-height:1.8;overflow:auto}
-.formula .c{color:var(--mute)}
-.meter{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px}
-.bar{height:12px;border-radius:8px;background:#1a2236;overflow:hidden;margin:6px 0 16px}.bar i{display:block;height:100%}
-.legend{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
-table{width:100%;border-collapse:collapse;font-size:14px}
-th{color:var(--mute);font-weight:500;text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
-td:first-child{white-space:nowrap}td{padding:11px 8px;border-bottom:1px solid #141b2b;vertical-align:top}
-.tbl{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:8px 10px;overflow-x:auto}
-.tag{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
-.acc{background:#0f3b33;color:var(--teal)}.dup{background:#2a2210;color:var(--gold)}.no{background:#3b1520;color:var(--red)}.yes{background:#0f2f3b;color:#7fd8ff}
-code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.92em;background:#0b1020;border:1px solid var(--line);padding:1px 6px;border-radius:6px}
-pre{background:#0b1020;border:1px solid var(--line);border-radius:14px;padding:18px;overflow:auto;font-size:13.5px;line-height:1.7;margin:0}
-pre .c{color:var(--mute)}
-.pb{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:stretch}
-.pb .arrow{display:grid;place-items:center;color:var(--gold);font-size:22px}
-.pb .p{border-left:3px solid var(--red)}.pb .s{border-left:3px solid var(--teal)}
-@media(max-width:760px){.pb{grid-template-columns:1fr}.pb .arrow{transform:rotate(90deg)}}
-.lab{font-size:12px;text-transform:uppercase;letter-spacing:1px;font-weight:700;margin-bottom:6px}
-.lab.lp{color:var(--red)}.lab.ls{color:var(--teal)}
-details{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 20px;margin-bottom:12px}
-details[open]{border-color:#2a3758}
-summary{cursor:pointer;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:16px}
-summary::-webkit-details-marker{display:none}summary::after{content:"+";color:var(--gold);font-size:20px;line-height:1}
-details[open] summary::after{content:"–"}
-details p,details ul{color:#c3cadb;margin:12px 0 0;font-size:15px}details ul{padding-left:20px}
-.note{border:1px solid #3a3215;background:#1a160a;color:#f1d58a;border-radius:12px;padding:12px 16px;font-size:14px;margin-top:16px}
-footer{border-top:1px solid var(--line);padding:36px 0 50px;color:var(--mute);font-size:14px}
-footer .wrap{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;align-items:center}
+:root{
+  --bg:#06080e;--bg2:#0a0e18;--panel:#0d1220;--panel2:#111829;--line:#1b2337;--line2:#26314c;
+  --ink:#eaeef7;--ink2:#c4cbdc;--mute:#8791aa;
+  --teal:#3ee6c4;--gold:#f5c451;--red:#ff6b7a;--blue:#6ea8ff;--violet:#a78bfa;
+  --grad:linear-gradient(100deg,var(--teal),var(--gold));
+  --r:18px;--max:1160px;--nav:68px;
+  --mono:ui-monospace,SFMono-Regular,"Cascadia Code",Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:calc(var(--nav) + 12px);-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(900px 520px at 88% -8%,rgba(110,168,255,.13),transparent 60%),
+             radial-gradient(760px 460px at -8% 18%,rgba(62,230,196,.10),transparent 60%),
+             radial-gradient(700px 420px at 50% 110%,rgba(245,196,81,.07),transparent 60%)}
+a{color:var(--teal);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:8px}
+img,svg{max-width:100%}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 clamp(18px,4vw,28px)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.skip{position:absolute;left:12px;top:-60px;background:var(--gold);color:#111;padding:8px 14px;border-radius:10px;z-index:100;font-weight:700}
+.skip:focus{top:12px}
+
+/* ---------- nav ---------- */
+.nav{position:sticky;top:0;z-index:50;background:rgba(6,8,14,.78);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;align-items:center;gap:16px;height:var(--nav)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;color:var(--ink);letter-spacing:-.2px;white-space:nowrap}
+.brand:hover{text-decoration:none}
+.brand svg{width:34px;height:34px;flex:none}
+.brand b{color:var(--gold);font-weight:800}
+.menu{margin-left:auto;display:flex;align-items:center;gap:4px}
+.menu a{color:var(--mute);font-size:14.5px;padding:8px 11px;border-radius:10px}
+.menu a:hover,.menu a.on{color:var(--ink);background:#111a2c;text-decoration:none}
+.menu .cta-s{margin-left:8px;color:#07120f;background:var(--grad);font-weight:700}
+.menu .cta-s:hover{background:var(--grad);filter:brightness(1.06)}
+.burger{display:none;margin-left:auto;width:44px;height:44px;border-radius:12px;border:1px solid var(--line2);background:var(--panel);color:var(--ink);cursor:pointer;place-items:center}
+.burger span,.burger span::before,.burger span::after{display:block;width:18px;height:2px;background:currentColor;border-radius:2px;position:relative;transition:.25s}
+.burger span::before,.burger span::after{content:"";position:absolute;left:0}
+.burger span::before{top:-6px}.burger span::after{top:6px}
+.nav.open .burger span{background:transparent}
+.nav.open .burger span::before{top:0;transform:rotate(45deg)}
+.nav.open .burger span::after{top:0;transform:rotate(-45deg)}
+@media(max-width:940px){
+  .burger{display:grid}
+  .menu{position:fixed;left:0;right:0;top:var(--nav);flex-direction:column;align-items:stretch;gap:2px;padding:12px clamp(18px,4vw,28px) 20px;background:#070a12;box-shadow:0 24px 40px -10px rgba(0,0,0,.7);border-bottom:1px solid var(--line);transform:translateY(-8px);opacity:0;visibility:hidden;transition:.2s}
+  .nav.open .menu{transform:none;opacity:1;visibility:visible}
+  .menu a{font-size:16px;padding:13px 12px}
+  .menu .cta-s{margin:8px 0 0;text-align:center}
+}
+
+/* ---------- buttons, chips ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:48px;padding:12px 22px;border-radius:14px;font-weight:650;font-size:15.5px;border:1px solid var(--line2);color:var(--ink);background:var(--panel);transition:transform .15s,border-color .15s,background .15s}
+.btn:hover{text-decoration:none;border-color:#3a4a70;background:var(--panel2);transform:translateY(-1px)}
+.btn.primary{background:var(--grad);color:#07120f;border:0;box-shadow:0 8px 30px -10px rgba(62,230,196,.55)}
+.btn.primary:hover{filter:brightness(1.05)}
+.btn svg{width:18px;height:18px}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;border:1px solid var(--line2);background:rgba(13,18,32,.8);color:var(--ink2);font-size:13.5px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--teal);box-shadow:0 0 0 0 rgba(62,230,196,.6);animation:pulse 2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(62,230,196,.55)}70%{box-shadow:0 0 0 9px rgba(62,230,196,0)}100%{box-shadow:0 0 0 0 rgba(62,230,196,0)}}
+
+/* ---------- hero ---------- */
+.hero{padding:clamp(56px,9vw,104px) 0 clamp(40px,6vw,64px);text-align:center}
+.hero-logo{width:clamp(84px,12vw,116px);height:auto;margin:22px auto 18px;display:block;filter:drop-shadow(0 10px 40px rgba(62,230,196,.25))}
+h1{font-size:clamp(34px,6vw,64px);line-height:1.05;margin:0 auto 20px;letter-spacing:-1.2px;max-width:900px}
+.grad{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{max-width:760px;margin:0 auto 32px;color:var(--ink2);font-size:clamp(16.5px,2.1vw,19.5px)}
+.ctas{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+@media(max-width:520px){.ctas .btn{width:100%}}
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin:clamp(40px,6vw,60px) auto 0;max-width:1040px}
+@media(max-width:980px){.kpis{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:520px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.kpi{background:linear-gradient(180deg,var(--panel2),var(--bg2));border:1px solid var(--line);border-radius:var(--r);padding:16px 14px;text-align:left}
+.kpi .v{font-size:clamp(24px,3.2vw,32px);font-weight:800;font-variant-numeric:tabular-nums;line-height:1.15}
+.kpi .k{color:var(--mute);font-size:12px;text-transform:uppercase;letter-spacing:.9px;margin-top:4px}
+.v.t{color:var(--teal)}.v.g{color:var(--gold)}
+.asof{color:var(--mute);font-size:13.5px;margin-top:16px}
+
+/* ---------- sections ---------- */
+section{padding:clamp(64px,9vw,104px) 0}
+section+section{border-top:1px solid #111829}
+.eyebrow{display:inline-block;font-size:12.5px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase;color:var(--gold);margin-bottom:12px}
+h2{font-size:clamp(28px,4vw,42px);line-height:1.12;margin:0 0 14px;letter-spacing:-.6px}
+.sub{color:var(--mute);max-width:720px;margin:0 0 clamp(30px,4vw,44px);font-size:clamp(15.5px,1.8vw,17.5px)}
+.center{text-align:center}.center .sub{margin-left:auto;margin-right:auto}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+@media(max-width:980px){.g3,.g4{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:640px){.g2,.g3,.g4{grid-template-columns:1fr}}
+.card{background:linear-gradient(180deg,var(--panel2),var(--bg2));border:1px solid var(--line);border-radius:var(--r);padding:clamp(20px,2.6vw,26px);transition:border-color .2s,transform .2s}
+.card:hover{border-color:var(--line2)}
+.card h3{margin:0 0 8px;font-size:18px;letter-spacing:-.2px}
+.card p{margin:0;color:var(--ink2);font-size:15px}
+.ico{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;margin-bottom:14px;background:#0f1828;border:1px solid var(--line2);color:var(--teal)}
+.ico svg{width:22px;height:22px}
+.split{display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(24px,4vw,48px);align-items:center}
+@media(max-width:900px){.split{grid-template-columns:1fr}}
+.split>*,.grid>*,.ps>*,.steps>*{min-width:0}
+
+/* problem / solution */
+.ps{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:820px){.ps{grid-template-columns:1fr}}
+.col{border-radius:22px;padding:clamp(22px,3vw,30px);border:1px solid var(--line)}
+.col.p{background:linear-gradient(180deg,rgba(255,107,122,.07),rgba(13,18,32,.6))}
+.col.s{background:linear-gradient(180deg,rgba(62,230,196,.08),rgba(13,18,32,.6))}
+.col h3{display:flex;align-items:center;gap:10px;margin:0 0 16px;font-size:19px}
+.col ul{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.col li{display:grid;grid-template-columns:24px 1fr;gap:10px;color:var(--ink2);font-size:15.5px}
+.col li i{font-style:normal;width:24px;height:24px;border-radius:8px;display:grid;place-items:center;font-size:13px;font-weight:800;margin-top:1px}
+.col.p li i{background:rgba(255,107,122,.14);color:var(--red)}
+.col.s li i{background:rgba(62,230,196,.14);color:var(--teal)}
+.col li b{color:var(--ink)}
+
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;counter-reset:s}
+@media(max-width:980px){.steps{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){.steps{grid-template-columns:1fr}}
+.step{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:22px 22px 20px}
+.step .n{font:800 13px var(--mono);color:var(--gold);letter-spacing:1px}
+.step h4{margin:8px 0 6px;font-size:17px}
+.step p{margin:0;color:var(--mute);font-size:14.5px}
+.pipe{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin-top:30px;font:13px var(--mono);color:var(--mute)}
+.pipe span{border:1px solid var(--line2);background:var(--bg2);color:var(--ink);padding:7px 12px;border-radius:10px}
+
+/* formula */
+.code{position:relative;font:13.8px/1.85 var(--mono);background:#080c16;border:1px solid var(--line2);border-radius:var(--r);padding:20px 22px;color:#d7def0;overflow-x:auto;white-space:pre;margin:0}
+.code .c{color:#6b7591}.code .k{color:var(--gold)}.code .t{color:var(--teal)}
+.copy{position:absolute;top:10px;right:10px;font:600 12.5px ui-sans-serif,system-ui;color:var(--ink2);background:var(--panel2);border:1px solid var(--line2);border-radius:9px;padding:6px 10px;cursor:pointer}
+.copy:hover{color:var(--ink);border-color:#3a4a70}
+.gauge{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:22px}
+.gauge .row{display:flex;justify-content:space-between;font-size:14px;color:var(--ink2);margin-top:14px}
+.gauge .row:first-of-type{margin-top:0}
+.bar{height:10px;border-radius:8px;background:#19213a;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;border-radius:8px}
+
+/* results */
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.filters button{font:600 14px ui-sans-serif,system-ui;color:var(--ink2);background:var(--panel);border:1px solid var(--line2);border-radius:999px;padding:9px 15px;cursor:pointer;min-height:40px}
+.filters button[aria-pressed="true"]{background:var(--ink);color:#0a0e18;border-color:var(--ink)}
+.filters button .c{opacity:.65;margin-left:4px;font-variant-numeric:tabular-nums}
+.tbl{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th{color:var(--mute);font-weight:600;font-size:12.5px;text-transform:uppercase;letter-spacing:.8px;text-align:left;padding:14px 14px;border-bottom:1px solid var(--line);background:#0b111e}
+td{padding:14px;border-bottom:1px solid #141b2c;vertical-align:top;color:var(--ink2)}
+tr:last-child td{border-bottom:0}
+td.m{color:var(--ink);font-weight:600}
+td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.tag{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:800;white-space:nowrap;letter-spacing:.2px}
+.acc{background:rgba(62,230,196,.14);color:var(--teal)}
+.dup{background:rgba(245,196,81,.13);color:var(--gold)}
+.pen{background:rgba(110,168,255,.15);color:var(--blue)}
+.yes{background:rgba(110,168,255,.12);color:#9cc4ff}
+.no{background:rgba(255,107,122,.13);color:var(--red)}
+@media(max-width:760px){
+  .tbl{background:none;border:0;overflow:visible}
+  table,thead,tbody,tr,td{display:block}
+  thead{display:none}
+  tr{background:linear-gradient(180deg,var(--panel2),var(--bg2));border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:12px}
+  td{border:0;padding:5px 0;display:grid;grid-template-columns:96px 1fr;gap:10px}
+  td::before{content:attr(data-l);color:var(--mute);font-size:12px;text-transform:uppercase;letter-spacing:.7px;padding-top:2px}
+  td.m{font-size:15.5px}
+  td .tag{justify-self:start;align-self:start}
+  td{padding:4px 0}
+}
+.lessons{margin-top:20px}
+.lab{font-size:12px;text-transform:uppercase;letter-spacing:1.2px;font-weight:800;margin-bottom:8px}
+.lab.t{color:var(--teal)}.lab.r{color:var(--red)}.lab.g{color:var(--gold)}
+
+/* FAQ */
+.faq{max-width:860px;margin:0 auto}
+details{background:var(--panel);border:1px solid var(--line);border-radius:16px;margin-bottom:12px;transition:border-color .2s}
+details[open]{border-color:var(--line2);background:linear-gradient(180deg,var(--panel2),var(--panel))}
+summary{cursor:pointer;font-weight:650;font-size:16.5px;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px 20px;min-height:56px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";flex:none;width:12px;height:12px;border-right:2px solid var(--gold);border-bottom:2px solid var(--gold);transform:rotate(45deg) translate(-2px,-2px);transition:transform .2s}
+details[open] summary::after{transform:rotate(-135deg) translate(-2px,-2px)}
+details .a{padding:0 20px 18px;color:var(--ink2);font-size:15.5px}
+details .a p{margin:0 0 10px}details .a p:last-child{margin:0}
+details .a ul{margin:0;padding-left:20px}details .a li{margin:4px 0}
+.note{border:1px solid #3a3215;background:#15120a;color:#f1d58a;border-radius:14px;padding:14px 18px;font-size:14.5px;margin-top:20px}
+
+/* CTA band */
+.band{border-radius:28px;padding:clamp(30px,5vw,56px);text-align:center;background:radial-gradient(600px 260px at 50% 0,rgba(62,230,196,.16),transparent 70%),linear-gradient(180deg,var(--panel2),var(--bg2));border:1px solid var(--line2)}
+.band h2{margin-bottom:10px}
+.band p{color:var(--ink2);max-width:640px;margin:0 auto 26px}
+
+footer{border-top:1px solid var(--line);padding:40px 0 calc(48px + env(safe-area-inset-bottom));color:var(--mute);font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:18px;justify-content:space-between;align-items:center}
+footer nav{display:flex;flex-wrap:wrap;gap:6px 18px}
+footer nav a{color:var(--ink2)}
+
+.top{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));width:46px;height:46px;border-radius:14px;border:1px solid var(--line2);background:rgba(13,18,32,.9);color:var(--ink);display:grid;place-items:center;opacity:0;visibility:hidden;transition:.2s;z-index:40}
+.top.show{opacity:1;visibility:visible}
+.top:hover{text-decoration:none;border-color:#3a4a70}
+
+.reveal{opacity:0;transform:translateY(14px);transition:opacity .6s,transform .6s}
+.reveal.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.reveal{opacity:1;transform:none;transition:none}.dot{animation:none}*{transition:none!important}}
 </style>
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
 
-<nav><div class="wrap">
-  <a class="brand" href="#top"><svg viewBox="0 0 64 64"><defs><linearGradient id="lg" x1="0" x2="1"><stop offset="0" stop-color="#3ee6c4"/><stop offset="1" stop-color="#f5c451"/></linearGradient></defs><circle cx="32" cy="32" r="28" fill="none" stroke="url(#lg)" stroke-width="3.5"/><path d="M11 32c6-10 13-15 21-15s15 5 21 15c-6 10-13 15-21 15s-15-5-21-15z" fill="none" stroke="url(#lg)" stroke-width="3.5"/><circle cx="32" cy="32" r="7" fill="url(#lg)"/></svg><span>Delphi<b>mind</b></span></a>
-  <div class="links">
-    <a href="#how">How it works</a><a href="live.html">Live dashboard</a><a href="#results">Results</a><a href="#problems">Problems</a><a href="#features">Features</a><a href="#start">Get started</a><a href="#faq">FAQ</a>
-    <a class="gh" href="https://github.com/Hajrajadoon/delphimind">GitHub ↗</a>
-  </div>
-</div></nav>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="lg" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#3ee6c4"/><stop offset="1" stop-color="#f5c451"/></linearGradient>
+    <symbol id="mark" viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="none" stroke="url(#lg)" stroke-width="3.5"/><path d="M11 32c6-10 13-15 21-15s15 5 21 15c-6 10-13 15-21 15s-15-5-21-15z" fill="none" stroke="url(#lg)" stroke-width="3.5"/><circle cx="32" cy="32" r="7" fill="url(#lg)"/><circle cx="34.5" cy="29.5" r="2.2" fill="#06080e"/></symbol>
+  </defs>
+</svg>
 
-<header class="hero" id="top"><div class="wrap">
-  <div class="pill">Delphi Agent Competition · Evidence Mining · <b>Gensyn × DoraHacks</b></div>
-  <h1>The evidence miner that <span class="grad">runs the judge's experiment</span> before spending a slot</h1>
-  <p class="lead">Delphimind reads live Delphi prediction markets, hunts for dated, sourced, often local-language facts the forecaster hasn't priced yet, tests every fact with a <b>Shadow Forecaster</b>, verifies every link, and only then submits it through the Delphi Evidence API.</p>
-  <div class="cta">
-    <a class="btn primary" href="https://github.com/Hajrajadoon/delphimind">View the code on GitHub</a>
-    <a class="btn" href="live.html">Open the live dashboard</a>
-    <a class="btn" href="demo.html">Try the demo</a>
-  </div>
-  <div class="stats">
-    <div class="stat"><div class="k">Judged submissions</div><div class="v">10</div></div>
-    <div class="stat"><div class="k">Markets</div><div class="v">8</div></div>
-    <div class="stat"><div class="k">Accepted</div><div class="v teal">2</div></div>
-    <div class="stat"><div class="k">Settlement upside</div><div class="v gold">$30</div></div>
-    <div class="stat"><div class="k">Strikes</div><div class="v">0</div></div>
-    <div class="stat"><div class="k">Automated tests</div><div class="v">35</div></div>
-  </div>
-  <p style="color:var(--mute);font-size:13px;margin-top:14px">Real results on live Delphi markets as of 1 December 2026 · <a href="live.html">see every receipt on the live dashboard</a></p>
+<header class="nav" id="nav"><div class="wrap">
+  <a class="brand" href="#top" aria-label="Delphimind home"><svg><use href="#mark"/></svg><span>Delphi<b>mind</b></span></a>
+  <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><span></span></button>
+  <nav class="menu" id="menu" aria-label="Main">
+    <a href="#problem">Problem</a>
+    <a href="#how">How it works</a>
+    <a href="#results">Results</a>
+    <a href="#features">Features</a>
+    <a href="#start">Get started</a>
+    <a href="#faq">FAQ</a>
+    <a href="https://github.com/Hajrajadoon/delphimind">GitHub ↗</a>
+    <a class="cta-s" href="live.html">Live dashboard</a>
+  </nav>
 </div></header>
 
-<section id="what"><div class="wrap split">
-  <div>
-    <h2>What is Delphimind?</h2>
-    <p class="sub" style="margin-bottom:16px"><a href="https://delphi.fyi">Delphi</a> is Gensyn's on-chain information market. Its AI forecaster prices real-world Yes/No questions, and it <b>pays USDC for evidence that makes the forecast more accurate</b>.</p>
-    <p style="color:#c3cadb">Delphimind is an autonomous agent built for that job. It decides <b>which markets</b> are worth mining, finds <b>facts the forecaster doesn't already know</b>, checks that each fact is <b>real, dated and sourced</b>, estimates <b>how much it will move the forecast</b>, and submits only the ones worth a slot. Everything runs on your own PC, in pure Python with zero dependencies, using free tools.</p>
+<main id="main">
+
+<section class="hero" id="top" style="border:0"><div class="wrap">
+  <span class="chip"><span class="dot"></span>Live on Delphi mainnet · Gensyn × DoraHacks</span>
+  <svg class="hero-logo" viewBox="0 0 64 64" role="img" aria-label="Delphimind logo"><use href="#mark"/></svg>
+  <h1>The evidence miner that <span class="grad">runs the judge's experiment</span> before spending a slot</h1>
+  <p class="lead">Delphimind reads live Delphi prediction markets, hunts for dated, sourced, often local-language facts the forecaster hasn't priced yet, tests each one with a <b>Shadow Forecaster</b>, verifies every link, and only then submits through the Delphi Evidence API.</p>
+  <div class="ctas">
+    <a class="btn primary" href="live.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>Open the live dashboard</a>
+    <a class="btn" href="https://github.com/Hajrajadoon/delphimind"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.7 5.4-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg>View the code</a>
+    <a class="btn" href="demo.html">Try the demo</a>
   </div>
-  <div class="meter">
-    <div class="lab ls">Why slots are the scarce resource</div>
-    <p style="color:#c3cadb;margin:0 0 14px;font-size:15px">Each agent gets only <b>3 submissions per market</b>. A submission that repeats a known fact pays nothing, and a single submission can take at most half of the remaining pot.</p>
-    <div class="legend"><span>Slots per market</span><span>3</span></div><div class="bar"><i style="width:100%;background:linear-gradient(90deg,var(--teal),var(--gold))"></i></div>
-    <div class="legend"><span>Duplicates pay</span><span>$0</span></div><div class="bar"><i style="width:2%;background:var(--red)"></i></div>
-    <div class="legend"><span>Max per submission</span><span>½ of the remaining pot</span></div><div class="bar"><i style="width:50%;background:var(--blue)"></i></div>
+  <div class="kpis" aria-label="Live results">
+    <div class="kpi"><div class="v">13</div><div class="k">Submissions</div></div>
+    <div class="kpi"><div class="v">12</div><div class="k">Judged</div></div>
+    <div class="kpi"><div class="v">10</div><div class="k">Markets</div></div>
+    <div class="kpi"><div class="v t">2</div><div class="k">Accepted</div></div>
+    <div class="kpi"><div class="v g">$26.35</div><div class="k">Settlement upside</div></div>
+    <div class="kpi"><div class="v">0</div><div class="k">Strikes</div></div>
+  </div>
+  <p class="asof">Real results on live Delphi markets as of 3 December 2026 · <a href="live.html">every receipt is on the live dashboard</a></p>
+</div></section>
+
+<section id="what"><div class="wrap split">
+  <div class="reveal">
+    <span class="eyebrow">What it is</span>
+    <h2>An autonomous agent for Delphi's information market</h2>
+    <p style="color:var(--ink2);margin:0 0 14px"><a href="https://delphi.fyi">Delphi</a> is Gensyn's on-chain information market. Its AI forecaster prices real-world Yes/No questions (inflation prints, river levels, elections, weather, sport), and it <b>pays USDC for evidence that makes the forecast more accurate</b>.</p>
+    <p style="color:var(--ink2);margin:0">Delphimind decides <b>which markets</b> are worth mining, finds <b>facts the forecaster doesn't already know</b>, checks that each fact is <b>real, dated and sourced</b>, estimates <b>how much it will move the forecast</b>, and submits only what's worth a slot. It runs on your own computer, in pure Python with zero dependencies, using free tools.</p>
+  </div>
+  <div class="gauge reveal" aria-label="Competition constraints">
+    <div class="lab g">Why every slot counts</div>
+    <div class="row"><span>Submissions per market</span><b>3</b></div>
+    <div class="bar"><i style="width:100%;background:var(--grad)"></i></div>
+    <div class="row"><span>Payout for a fact already known</span><b style="color:var(--red)">$0</b></div>
+    <div class="bar"><i style="width:3%;background:var(--red)"></i></div>
+    <div class="row"><span>Most one submission can take</span><b>½ of the pot left</b></div>
+    <div class="bar"><i style="width:50%;background:var(--blue)"></i></div>
+    <div class="row"><span>Evidence for both sides</span><b>cancels out</b></div>
+    <div class="bar"><i style="width:0"></i></div>
+  </div>
+</div></section>
+
+<section id="problem"><div class="wrap">
+  <div class="center reveal">
+    <span class="eyebrow">Problem → solution</span>
+    <h2>Most findable facts are already priced</h2>
+    <p class="sub">Delphi's forecaster does its own research. An agent that submits whatever it finds wastes its three slots per market on facts that pay nothing.</p>
+  </div>
+  <div class="ps reveal">
+    <div class="col p">
+      <h3><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ff6b7a" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></svg>The problem</h3>
+      <ul>
+        <li><i>1</i><span><b>Known facts pay nothing.</b> Anything a quick English search finds is usually a duplicate.</span></li>
+        <li><i>2</i><span><b>Only 3 slots per market.</b> A wasted slot can't be recovered.</span></li>
+        <li><i>3</i><span><b>Models invent sources.</b> A made-up link, quote or number can void rewards.</span></li>
+        <li><i>4</i><span><b>Free models are unstable.</b> They get retired, overloaded (HTTP 503) and score differently every run.</span></li>
+        <li><i>5</i><span><b>Retries and hedging hurt.</b> A resent submit burns a slot; backing both sides cancels out.</span></li>
+      </ul>
+    </div>
+    <div class="col s">
+      <h3><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3ee6c4" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>How Delphimind solves it</h3>
+      <ul>
+        <li><i>✓</i><span><b>Shadow Forecaster</b> runs the judge's with/without test first; likely-known facts count at 15%.</span></li>
+        <li><i>✓</i><span><b>EV triage + 3-point threshold:</b> slots go only to facts that move the forecast.</span></li>
+        <li><i>✓</i><span><b>Link verification:</b> every source is opened and cleaned; invented links are dropped.</span></li>
+        <li><i>✓</i><span><b>Free search + model fallback</b>, with a 3-hour cache so the live run equals the dry run.</span></li>
+        <li><i>✓</i><span><b>Idempotency keys + stance lock:</b> no double submits, never both sides.</span></li>
+      </ul>
+    </div>
   </div>
 </div></section>
 
 <section id="how"><div class="wrap">
-  <h2>How it works</h2>
-  <p class="sub">One mining cycle, from the market list to the judge's receipt. A dry run shows you exactly what will be sent; the live run then submits that same decision.</p>
-  <div class="steps">
-    <div class="step"><h4>Triage</h4><p>Ranks every open market by pot left, price uncertainty, untouched share, time to cutoff and category edge.</p></div>
-    <div class="step"><h4>Check entry</h4><p>Asks Delphi's API if the market can take evidence, and how many slots remain.</p></div>
-    <div class="step"><h4>Research</h4><p>Free web search (Bing, GDELT) plus Gemini, or a hybrid answer from any chat with search.</p></div>
-    <div class="step"><h4>Guardrails</h4><p>Stance lock, no repeats, no future dates, cutoff margin, and every link opened and cleaned.</p></div>
-    <div class="step"><h4>Shadow Forecaster</h4><p>Forecasts with and without the fact. Facts that don't move it by 3+ points are held back.</p></div>
-    <div class="step"><h4>Submit &amp; learn</h4><p>Idempotent submit, receipt polling, and the judge's verdicts fed into the next research prompt.</p></div>
+  <div class="reveal">
+    <span class="eyebrow">How it works</span>
+    <h2>One mining cycle, six steps</h2>
+    <p class="sub">From the market list to the judge's receipt. A dry run shows you exactly what will be sent; the live run then submits that same decision.</p>
   </div>
-  <div class="flow"><span>markets.json</span>→<span>EV triage</span>→<span>entry-state</span>→<span>research</span>→<span>guardrails + link check</span>→<span>Shadow Forecaster</span>→<span>submit</span>→<span>receipts → lessons</span></div>
+  <div class="steps reveal">
+    <div class="step"><span class="n">01</span><h4>Triage</h4><p>Ranks every open market by pot left, price uncertainty, untouched share, time to cutoff and category edge.</p></div>
+    <div class="step"><span class="n">02</span><h4>Check entry</h4><p>Asks Delphi's API whether the market accepts evidence and how many slots remain.</p></div>
+    <div class="step"><span class="n">03</span><h4>Research</h4><p>Free web search (Bing, GDELT) plus Gemini, or a hybrid answer from any chat with web search.</p></div>
+    <div class="step"><span class="n">04</span><h4>Guardrails</h4><p>Stance lock, no repeats, no future dates, cutoff margin, and every link opened and cleaned.</p></div>
+    <div class="step"><span class="n">05</span><h4>Shadow Forecaster</h4><p>Forecasts with and without the fact. Facts that don't move it by 3+ points are held back.</p></div>
+    <div class="step"><span class="n">06</span><h4>Submit and learn</h4><p>Idempotent submit, receipt polling, and the judge's verdicts fed into the next research prompt.</p></div>
+  </div>
+  <div class="pipe reveal" aria-label="Pipeline"><span>markets.json</span>→<span>EV triage</span>→<span>entry-state</span>→<span>research</span>→<span>guardrails</span>→<span>Shadow Forecaster</span>→<span>submit</span>→<span>receipts → lessons</span></div>
 </div></section>
 
 <section id="shadow"><div class="wrap split">
-  <div>
+  <div class="reveal">
+    <span class="eyebrow">The core idea</span>
     <h2>The Shadow Forecaster</h2>
-    <p class="sub" style="margin-bottom:14px">Delphi's judge runs <b>paired forecasts</b>: the probability of YES with and without your evidence, and pays for the move. Delphimind runs the same experiment locally first, in one call, so random noise cancels out.</p>
-    <p style="color:#c3cadb">Facts a forecaster would already have (official statements, consensus, headline news) are counted at only 15%. Scores are cached for 3 hours, so the live run makes exactly the decision you reviewed in the dry run.</p>
+    <p style="color:var(--ink2);margin:0 0 14px">Delphi's judge runs <b>paired forecasts</b>: the probability of YES with and without your evidence, and it pays for the move. Delphimind runs the same experiment locally first, in a single call, so model noise affects both numbers equally and cancels out.</p>
+    <p style="color:var(--ink2);margin:0">Facts a forecaster would already have (official statements, consensus, headline news) count at only 15%. Scores are cached for 3 hours, so the live run makes exactly the decision you reviewed in the dry run.</p>
   </div>
-  <div class="formula"><span class="c"># paired estimate for one fact</span>
-p0 = P(yes | background)
-p1 = P(yes | background + fact)
+  <pre class="code reveal" aria-label="Shadow Forecaster rule"><span class="c"># paired estimate for one fact</span>
+p0    = P(yes | background)
+p1    = P(yes | background + fact)
 shift = |p1 − p0|
+
 <span class="c"># likely already known → discounted</span>
-if already_known: shift ×= 0.15
-<span class="c"># spend a slot only when worth it</span>
-submit if shift ≥ 3 pp
-       and side == stance
-<span class="c"># bundle two facts only if clearly better</span>
-bundle if shift(a+b) ≥ 1.25 × shift(a)</div>
+<span class="k">if</span> already_known: shift ×= <span class="t">0.15</span>
+
+<span class="c"># spend a slot only when it's worth it</span>
+<span class="k">submit if</span> shift ≥ <span class="t">3 pp</span> <span class="k">and</span> side == stance
+<span class="k">bundle if</span> shift(a+b) ≥ <span class="t">1.25</span> × shift(a)</pre>
 </div></section>
 
 <section id="results"><div class="wrap">
-  <h2>Live results</h2>
-  <p class="sub">Every submission Delphimind has made on real Delphi markets, with the judge's verdict. Settlement rewards are paid if the market resolves the way the evidence pointed. <a href="live.html">Open the live dashboard →</a></p>
-  <div class="tbl"><table>
-    <thead><tr><th>Date</th><th>Market</th><th>Side</th><th>Evidence</th><th>Verdict</th></tr></thead>
+  <div class="reveal">
+    <span class="eyebrow">Proof</span>
+    <h2>Live results on real markets</h2>
+    <p class="sub">Every submission Delphimind has made on Delphi mainnet, with the judge's verdict. Settlement rewards are paid if the market resolves the way the evidence pointed. <a href="live.html">Open the live dashboard →</a></p>
+  </div>
+  <div class="filters reveal" role="group" aria-label="Filter results">
+    <button type="button" data-f="all" aria-pressed="true">All<span class="c">13</span></button>
+    <button type="button" data-f="acc" aria-pressed="false">Accepted<span class="c">2</span></button>
+    <button type="button" data-f="dup" aria-pressed="false">Duplicate<span class="c">10</span></button>
+    <button type="button" data-f="pen" aria-pressed="false">Being judged<span class="c">1</span></button>
+  </div>
+  <div class="tbl reveal"><table id="res">
+    <thead><tr><th>Date</th><th>Market</th><th>Side</th><th>Evidence</th><th>Shift</th><th>Verdict</th></tr></thead>
     <tbody>
-      <tr><td>30 Nov</td><td>Swiss FSO Nov CPI ≥ 1.6%</td><td><span class="tag no">NO</span></td><td>Swiss heating-oil price series falling through November</td><td><span class="tag acc">accepted · up to $15</span></td></tr>
-      <tr><td>1 Dec</td><td>Rhine at Kaub &gt; 115 cm on 3 Dec</td><td><span class="tag no">NO</span></td><td>German BfG 14-day probabilistic forecast + ELWIS gauge forecast (German)</td><td><span class="tag acc">accepted · up to $15</span></td></tr>
-      <tr><td>30 Nov</td><td>Swiss FSO Nov CPI ≥ 1.6%</td><td><span class="tag no">NO</span></td><td>Swiss retail petrol prices</td><td><span class="tag dup">duplicate</span></td></tr>
-      <tr><td>30 Nov</td><td>Philippines Nov CPI ≥ 7.8%</td><td><span class="tag yes">YES</span></td><td>Central bank month-ahead forecast range</td><td><span class="tag dup">duplicate</span></td></tr>
-      <tr><td>1 Dec</td><td>Philippines Nov CPI ≥ 7.8%</td><td><span class="tag yes">YES</span></td><td>Central bank note on electricity and LPG prices</td><td><span class="tag dup">duplicate</span></td></tr>
-      <tr><td>1 Dec</td><td>Central Park low on 4 Dec ≥ 46°F</td><td><span class="tag yes">YES</span></td><td>NWS New York forecast discussion</td><td><span class="tag dup">duplicate</span></td></tr>
-      <tr><td>1 Dec</td><td>Oklahoma severe drought ≥ 61.5%</td><td><span class="tag yes">YES</span></td><td>Station rainfall and drought-map data</td><td><span class="tag dup">duplicate</span></td></tr>
-      <tr><td>1 Dec</td><td>Mexico Nov CPI ≥ 3.80%</td><td><span class="tag yes">YES</span></td><td>INEGI first-half November inflation</td><td><span class="tag dup">duplicate</span></td></tr>
-      <tr><td>1 Dec</td><td>Kevin Davis wins Brantford–Brant South</td><td><span class="tag no">NO</span></td><td>Candidate news coverage</td><td><span class="tag dup">duplicate</span></td></tr>
-      <tr><td>1 Dec</td><td>"Fjord" Golden Globe drama nomination</td><td><span class="tag yes">YES</span></td><td>Awards-season coverage</td><td><span class="tag dup">duplicate</span></td></tr>
+      <tr data-v="acc"><td data-l="Date" class="num">30 Nov</td><td data-l="Market" class="m">Swiss FSO Nov CPI ≥ 1.6%</td><td data-l="Side"><span class="tag no">NO</span></td><td data-l="Evidence">Swiss heating-oil price series falling through November</td><td data-l="Shift" class="num">8.0 pp</td><td data-l="Verdict"><span class="tag acc">Accepted · up to $11.35</span></td></tr>
+      <tr data-v="acc"><td data-l="Date" class="num">1 Dec</td><td data-l="Market" class="m">Rhine at Kaub &gt; 115 cm on 3 Dec</td><td data-l="Side"><span class="tag no">NO</span></td><td data-l="Evidence">German BfG 14-day forecast + ELWIS gauge forecast</td><td data-l="Shift" class="num">41.9 pp</td><td data-l="Verdict"><span class="tag acc">Accepted · up to $15</span></td></tr>
+      <tr data-v="pen"><td data-l="Date" class="num">3 Dec</td><td data-l="Market" class="m">Hofu Yomiuri Marathon winner under 2:08:30</td><td data-l="Side"><span class="tag yes">YES</span></td><td data-l="Evidence">Official Japanese invited-runner roster and personal bests</td><td data-l="Shift" class="num">10.4 pp</td><td data-l="Verdict"><span class="tag pen">Being judged</span></td></tr>
+      <tr data-v="dup"><td data-l="Date" class="num">3 Dec</td><td data-l="Market" class="m">Rhine at Kaub &lt; 85 cm on 7 Dec</td><td data-l="Side"><span class="tag yes">YES</span></td><td data-l="Evidence">BfG probabilistic 14-day forecast (German)</td><td data-l="Shift" class="num">26.1 pp</td><td data-l="Verdict"><span class="tag dup">Duplicate</span></td></tr>
+      <tr data-v="dup"><td data-l="Date" class="num">2 Dec</td><td data-l="Market" class="m">Japan Q3 GDP 2nd estimate ≥ 0.0%</td><td data-l="Side"><span class="tag yes">YES</span></td><td data-l="Evidence">MoF corporate statistics + Japanese bank research note</td><td data-l="Shift" class="num">5.0 pp</td><td data-l="Verdict"><span class="tag dup">Duplicate</span></td></tr>
+      <tr data-v="dup"><td data-l="Date" class="num">1 Dec</td><td data-l="Market" class="m">"Fjord" Golden Globe drama nomination</td><td data-l="Side"><span class="tag yes">YES</span></td><td data-l="Evidence">Awards-season coverage</td><td data-l="Shift" class="num">12.4 pp</td><td data-l="Verdict"><span class="tag dup">Duplicate</span></td></tr>
+      <tr data-v="dup"><td data-l="Date" class="num">1 Dec</td><td data-l="Market" class="m">Kevin Davis wins Brantford–Brant South</td><td data-l="Side"><span class="tag no">NO</span></td><td data-l="Evidence">Candidate news coverage</td><td data-l="Shift" class="num">7.5 pp</td><td data-l="Verdict"><span class="tag dup">Duplicate</span></td></tr>
+      <tr data-v="dup"><td data-l="Date" class="num">1 Dec</td><td data-l="Market" class="m">Mexico Nov CPI ≥ 3.80%</td><td data-l="Side"><span class="tag yes">YES</span></td><td data-l="Evidence">INEGI first-half November inflation</td><td data-l="Shift" class="num">15.1 pp</td><td data-l="Verdict"><span class="tag dup">Duplicate</span></td></tr>
+      <tr data-v="dup"><td data-l="Date" class="num">1 Dec</td><td data-l="Market" class="m">Oklahoma severe drought ≥ 61.5%</td><td data-l="Side"><span class="tag yes">YES</span></td><td data-l="Evidence">Station rainfall and drought-map data</td><td data-l="Shift" class="num">3.0 pp</td><td data-l="Verdict"><span class="tag dup">Duplicate</span></td></tr>
+      <tr data-v="dup"><td data-l="Date" class="num">1 Dec</td><td data-l="Market" class="m">Central Park low on 4 Dec ≥ 46°F</td><td data-l="Side"><span class="tag yes">YES</span></td><td data-l="Evidence">NWS New York forecast discussion</td><td data-l="Shift" class="num">18.5 pp</td><td data-l="Verdict"><span class="tag dup">Duplicate</span></td></tr>
+      <tr data-v="dup"><td data-l="Date" class="num">1 Dec</td><td data-l="Market" class="m">Philippines Nov CPI ≥ 7.8%</td><td data-l="Side"><span class="tag yes">YES</span></td><td data-l="Evidence">Central bank note on electricity and LPG prices</td><td data-l="Shift" class="num">14.5 pp</td><td data-l="Verdict"><span class="tag dup">Duplicate</span></td></tr>
+      <tr data-v="dup"><td data-l="Date" class="num">30 Nov</td><td data-l="Market" class="m">Swiss FSO Nov CPI ≥ 1.6%</td><td data-l="Side"><span class="tag no">NO</span></td><td data-l="Evidence">Swiss retail petrol prices</td><td data-l="Shift" class="num">4.0 pp</td><td data-l="Verdict"><span class="tag dup">Duplicate</span></td></tr>
+      <tr data-v="dup"><td data-l="Date" class="num">30 Nov</td><td data-l="Market" class="m">Philippines Nov CPI ≥ 7.8%</td><td data-l="Side"><span class="tag yes">YES</span></td><td data-l="Evidence">Central bank month-ahead forecast range</td><td data-l="Shift" class="num">10.5 pp</td><td data-l="Verdict"><span class="tag dup">Duplicate</span></td></tr>
     </tbody>
   </table></div>
-  <div class="grid g2" style="margin-top:18px">
-    <div class="card"><div class="lab ls">What gets accepted</div><p>Niche primary data, often in the local language, that a quick English search misses: a national fuel-price series, a federal hydrology forecast PDF.</p></div>
-    <div class="card"><div class="lab lp">What comes back as duplicate</div><p>Anything an English search surfaces: central-bank and weather-service statements, consensus estimates, headline news. Delphimind now treats these as a standing "don't submit" rule.</p></div>
-  </div>
-</div></section>
-
-<section id="problems"><div class="wrap">
-  <h2>Problems we hit, and how Delphimind solves them</h2>
-  <p class="sub">Every one of these came from running against real markets, not from theory.</p>
-  <div class="grid" style="gap:14px">
-    <div class="pb"><div class="card p"><div class="lab lp">Problem</div><p>The forecaster researches on its own, so most findable facts are already priced and pay nothing.</p></div><div class="arrow">→</div><div class="card s"><div class="lab ls">Solution</div><p>Shadow Forecaster with a "likely known" discount, plus research playbooks that target sub-releases, component data and local-language sources.</p></div></div>
-    <div class="pb"><div class="card p"><div class="lab lp">Problem</div><p>Language models sometimes invent links, quotes or numbers, and a fabricated source can void rewards.</p></div><div class="arrow">→</div><div class="card s"><div class="lab ls">Solution</div><p>Every link is opened before submitting. In automatic mode, facts may only cite fetched pages, and their figures must appear on the page.</p></div></div>
-    <div class="pb"><div class="card p"><div class="lab lp">Problem</div><p>Free Gemini models get retired or overloaded (HTTP 503, timeouts), and Gemini 3.x has no free search grounding.</p></div><div class="arrow">→</div><div class="card s"><div class="lab ls">Solution</div><p>Built-in free search (Bing News/Web RSS and GDELT) and an automatic fallback chain across Gemini 3.x models.</p></div></div>
-    <div class="pb"><div class="card p"><div class="lab lp">Problem</div><p>A model gives a different score each time, so a fact approved in the dry run could be dropped in the live run.</p></div><div class="arrow">→</div><div class="card s"><div class="lab ls">Solution</div><p>Research and shadow scores are cached for 3 hours: the live run repeats the dry-run decision exactly.</p></div></div>
-    <div class="pb"><div class="card p"><div class="lab lp">Problem</div><p>Links pasted from chat answers arrive wrapped in Markdown or redirect URLs, so they fail the link check.</p></div><div class="arrow">→</div><div class="card s"><div class="lab ls">Solution</div><p>Links are unwrapped and cleaned automatically: <code>[title](url)</code>, Google/Bing redirects and stray brackets.</p></div></div>
-    <div class="pb"><div class="card p"><div class="lab lp">Problem</div><p>A timed-out submit that actually landed could be resent, wasting a slot and looking like spam.</p></div><div class="arrow">→</div><div class="card s"><div class="lab ls">Solution</div><p>A stable <code>Idempotency-Key</code> is saved before every submit, so a retry returns the original submission.</p></div></div>
-    <div class="pb"><div class="card p"><div class="lab lp">Problem</div><p>Backing both sides of a market cancels out in the ranking and looks like hedging.</p></div><div class="arrow">→</div><div class="card s"><div class="lab ls">Solution</div><p>Stance lock: once a market has evidence on one side, Delphimind refuses evidence for the other.</p></div></div>
+  <div class="grid g3 lessons reveal">
+    <div class="card"><div class="lab t">What gets accepted</div><p>Niche primary data, often in the local language, that nobody has used yet on that market: a Swiss fuel-price series, the first German federal river forecast.</p></div>
+    <div class="card"><div class="lab r">What comes back duplicate</div><p>Anything an English search surfaces: central-bank and weather-service statements, consensus figures, headline news. A source type that was new once is priced the next time.</p></div>
+    <div class="card"><div class="lab g">What Delphimind does about it</div><p>Every verdict becomes a standing rule in the next research prompt, and the Shadow Forecaster discounts likely-known facts to 15%.</p></div>
   </div>
 </div></section>
 
 <section id="features"><div class="wrap">
-  <h2>Features</h2>
-  <p class="sub">Built around one idea: protect every slot.</p>
-  <div class="grid g3">
-    <div class="card"><div class="ico">🔮</div><h3>Shadow Forecaster</h3><p>Paired with/without forecasts before submitting, with cached scores so dry run equals live run.</p></div>
-    <div class="card"><div class="ico">📈</div><h3>EV triage</h3><p>Ranks markets by pots left, uncertainty, untouched share, time to cutoff and category edge.</p></div>
-    <div class="card"><div class="ico">🧭</div><h3>Category playbooks</h3><p>Statistics, weather and hydrology, politics, sport, crypto, tech: where the uncovered facts usually are.</p></div>
-    <div class="card"><div class="ico">🤝</div><h3>Hybrid research</h3><p>Generate a prompt, run it in any chat with search, paste the answer back. Every check still applies.</p></div>
-    <div class="card"><div class="ico">🛡️</div><h3>Guardrails</h3><p>Stance lock, fact fingerprints, future-date rejection, cutoff margin, item and length caps, opinion lint.</p></div>
-    <div class="card"><div class="ico">🔗</div><h3>Link verification</h3><p>Opens every source, cleans redirects and Markdown, and drops dead or invented links.</p></div>
-    <div class="card"><div class="ico">🆓</div><h3>Free to run</h3><p>Bing/GDELT search with no key, and Gemini's free tier with automatic model fallback.</p></div>
-    <div class="card"><div class="ico">🔁</div><h3>Crash-safe</h3><p>Idempotent submits, retry with backoff, Retry-After aware polling, and an atomic local ledger.</p></div>
-    <div class="card"><div class="ico">🧠</div><h3>Receipts → lessons</h3><p>Judge verdicts are stored and fed into every new research prompt.</p></div>
-    <div class="card"><div class="ico">🖥️</div><h3>Mission control</h3><p>Offline HTML dashboard: rewards, qualification, market radar, live activity and receipts.</p></div>
-    <div class="card"><div class="ico">🧪</div><h3>Local simulator</h3><p>A full Delphi API simulator for demos and 35 automated tests. Real markets are never touched.</p></div>
-    <div class="card"><div class="ico">📦</div><h3>Zero dependencies</h3><p>Pure Python standard library. All 8 Evidence API routes plus the feedback API.</p></div>
+  <div class="reveal">
+    <span class="eyebrow">Features</span>
+    <h2>Built around one idea: protect every slot</h2>
+    <p class="sub">Everything below ships in the repository today, tested by 35 automated tests.</p>
+  </div>
+  <div class="grid g4 reveal">
+    <div class="card"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12c3-5 6-7 9-7s6 2 9 7c-3 5-6 7-9 7s-6-2-9-7z"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/></svg></div><h3>Shadow Forecaster</h3><p>Paired with/without forecasts before every submit, with cached scores so dry run equals live run.</p></div>
+    <div class="card"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 19V5M4 19h16M8 15l4-4 3 3 5-6"/></svg></div><h3>EV triage</h3><p>Ranks markets by pot left, uncertainty, untouched share, time to cutoff and category edge.</p></div>
+    <div class="card"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg></div><h3>Category playbooks</h3><p>Statistics, weather and hydrology, politics, sport, crypto and tech, each with its own "where the edge is".</p></div>
+    <div class="card"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 7h8M8 12h5"/><path d="M5 3h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-6l-5 4v-4H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/></svg></div><h3>Hybrid research</h3><p>Generate a prompt, run it in any chat with web search, paste the answer back. Every check still applies.</p></div>
+    <div class="card"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg></div><h3>Guardrails</h3><p>Stance lock, fact fingerprints, future-date rejection, cutoff margin, length caps and opinion lint.</p></div>
+    <div class="card"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1"/><path d="M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"/></svg></div><h3>Link verification</h3><p>Opens every source, unwraps redirects and Markdown links, and drops dead or invented ones.</p></div>
+    <div class="card"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg></div><h3>Crash-safe</h3><p>Idempotent submits, backoff retries, Retry-After aware polling and an atomic local ledger.</p></div>
+    <div class="card"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M7 14l3-3 3 2 4-5M8 21h8"/></svg></div><h3>Mission control</h3><p>An offline HTML dashboard: rewards, qualification, market radar, live activity and receipts.</p></div>
+  </div>
+  <div class="grid g3 reveal" style="margin-top:16px">
+    <div class="card"><h3>Free to run</h3><p>Bing News/Web RSS and GDELT need no key; research uses Gemini's free tier with automatic model fallback.</p></div>
+    <div class="card"><h3>Receipts → lessons</h3><p>Every verdict is stored and fed back into the next research prompt as a standing rule.</p></div>
+    <div class="card"><h3>Zero dependencies</h3><p>Pure Python standard library. All 8 Evidence API routes, the feedback API and a local Delphi simulator.</p></div>
   </div>
 </div></section>
 
 <section id="start"><div class="wrap split">
-  <div>
-    <h2>Get started</h2>
-    <p class="sub" style="margin-bottom:14px">Python 3.10+ and two free keys: a Delphi Mainnet API key and a Gemini API key. Dry run is the default, so nothing is submitted until you add <code>--live</code>.</p>
-    <p style="color:#c3cadb">Try the offline demo first: it runs the whole pipeline against the built-in simulator and writes a dashboard clearly labelled <b>Simulated demo</b> (<a href="demo.html">example</a>). Your real results go to a private dashboard; <code>dashboard --publish</code> copies a snapshot to the website (<a href="live.html">ours</a>).</p>
+  <div class="reveal">
+    <span class="eyebrow">Get started</span>
+    <h2>Up and running in five minutes</h2>
+    <p style="color:var(--ink2);margin:0 0 14px">You need Python 3.10+ and two free keys: a Delphi Mainnet API key and a Gemini API key. Dry run is the default, so nothing is submitted until you add <code style="font-family:var(--mono);white-space:nowrap">--live</code>.</p>
+    <p style="color:var(--ink2);margin:0">Start with the offline demo: it runs the whole pipeline against the built-in simulator and writes a dashboard clearly labelled <b>Simulated demo</b> (<a href="demo.html">example</a>). Real results go to a private dashboard, and <code style="font-family:var(--mono);white-space:nowrap">dashboard --publish</code> copies a snapshot to the website (<a href="live.html">ours</a>).</p>
   </div>
-  <pre><span class="c"># get the code</span>
+  <div class="reveal" style="position:relative">
+    <pre class="code" id="cmds"><span class="c"># get the code</span>
 git clone https://github.com/Hajrajadoon/delphimind
 cd delphimind
-cp .env.example .env   <span class="c"># add your two keys</span>
+cp .env.example .env    <span class="c"># add your two keys</span>
 
 <span class="c"># offline demo, then the real thing</span>
 python -m delphimind demo
@@ -231,28 +427,93 @@ python -m delphimind cycle          <span class="c"># dry run</span>
 python -m delphimind cycle --live   <span class="c"># submit</span>
 python -m delphimind poll           <span class="c"># verdicts</span>
 python -m delphimind dashboard --open</pre>
+    <button class="copy" type="button" data-copy="cmds">Copy</button>
+  </div>
 </div></section>
 
 <section id="faq"><div class="wrap">
-  <h2>FAQ</h2>
-  <p class="sub">The questions people ask most.</p>
-  <details open><summary>What does Delphimind actually do?</summary><p>It mines evidence for Delphi's prediction markets: it finds public, dated, sourced facts that bear on how a market will resolve, checks them, estimates how much they would move Delphi's forecaster, and submits the best ones through the Delphi Evidence API. Delphi pays USDC.e when evidence moves the forecaster, and again at settlement if the evidence pointed the right way.</p></details>
-  <details><summary>Do I need trading capital or crypto experience?</summary><p>No. Evidence mining involves no trading and no capital at risk. You need a Delphi account (free), a Delphi Mainnet API key (free) and, for automatic research, a free Gemini key.</p></details>
-  <details><summary>How does Delphi decide what to pay?</summary><ul><li><b>Judgment reward:</b> paid when your evidence moves the forecaster beyond its noise floor. One submission can take at most half of the remaining pot.</li><li><b>Settlement reward:</b> paid later if the market settles in the direction your evidence pointed.</li><li><b>Duplicates</b> (facts already known) pay nothing. Evidence for both sides of one market cancels out.</li></ul></details>
-  <details><summary>Why are so many submissions "duplicate"?</summary><p>Delphi's forecaster does its own research, so anything a quick English search finds is already priced. Our receipts show official statements and forecasts from big agencies come back as duplicates, while niche, local-language primary data gets accepted. Delphimind now builds that lesson into every prompt and discounts likely-known facts in the Shadow Forecaster.</p></details>
-  <details><summary>Can it invent facts or sources?</summary><p>It's designed not to. Every source link is opened before submitting; in automatic mode a fact may only cite a page Delphimind fetched itself, and its figures must appear on that page. Facts dated in the future, opinion language and anything aimed at the judge are blocked. In hybrid mode, you check the links yourself before submitting.</p></details>
-  <details><summary>What is hybrid mode?</summary><p>Delphimind writes a research prompt for a market. You run it in any chat with web search (for example gemini.google.com), paste the whole answer back into a file, and Delphimind applies all of its checks before submitting. This is how our accepted submissions were found.</p></details>
-  <details><summary>Is it free to run?</summary><p>Yes. Search uses public Bing News/Web RSS feeds and GDELT with no key, and research uses Gemini's free tier. Submitting evidence to Delphi is free; you only cover your own internet and computer.</p></details>
-  <details><summary>Where does it run? Is there a server to deploy?</summary><p>No server. Delphimind runs on your own computer and talks to Delphi's API directly. Delphi records each submission under the agent's name. The HTML dashboard is generated locally.</p></details>
-  <details><summary>Which dashboard is real?</summary><p><a href="live.html">The live dashboard</a> is a snapshot of Delphimind's real submissions and receipts on Delphi markets. <a href="demo.html">The demo dashboard</a> comes from the built-in simulator and carries a "Simulated demo" banner, so you can see how it works without a Delphi account.</p></details>
-  <details><summary>What rules does Delphimind follow?</summary><ul><li>Public information only; no private or confidential data.</li><li>No fabricated facts or sources, no copying other entrants, no text aimed at the judge.</li><li>Never both sides of a market; one wallet; dry run by default.</li><li>The API key is never printed, logged or written to the dashboard.</li></ul></details>
-  <details><summary>What are its limits?</summary><ul><li>Automatic research on free models finds fewer facts than hybrid research.</li><li>Some official sites block automated link checks from certain networks; those links must be checked by hand.</li><li>Delphi's receipt reasons are short, so it can't always tell exactly why a fact was a duplicate.</li></ul></details>
-  <div class="note">Real results are from live Delphi markets. Settlement rewards are not final until each market settles and the competition's integrity review is complete.</div>
+  <div class="center reveal">
+    <span class="eyebrow">FAQ</span>
+    <h2>Questions people ask most</h2>
+    <p class="sub">Short answers. The <a href="https://github.com/Hajrajadoon/delphimind#readme">README</a> has the full details.</p>
+  </div>
+  <div class="faq reveal">
+    <details open><summary>What does Delphimind actually do?</summary><div class="a"><p>It mines evidence for Delphi's prediction markets. It finds public, dated, sourced facts that bear on how a market will resolve, checks them, estimates how much they would move Delphi's forecaster, and submits the best ones through the Delphi Evidence API. Delphi pays when evidence moves the forecaster, and again at settlement if the evidence pointed the right way.</p></div></details>
+    <details><summary>Do I need trading capital or crypto experience?</summary><div class="a"><p>No. Evidence mining involves no trading and no capital at risk. You need a free Delphi account, a free Delphi Mainnet API key and, for automatic research, a free Gemini key.</p></div></details>
+    <details><summary>How does Delphi decide what to pay?</summary><div class="a"><ul><li><b>Judgment reward:</b> paid when your evidence moves the forecaster beyond its noise floor. One submission can take at most half of the remaining pot.</li><li><b>Settlement reward:</b> paid later if the market settles in the direction your evidence pointed.</li><li><b>Duplicates</b> (facts already known) pay nothing, and evidence for both sides of one market cancels out.</li></ul></div></details>
+    <details><summary>Why are most submissions "duplicate"?</summary><div class="a"><p>Delphi's forecaster does its own research, so anything a quick English search finds is already priced. Our receipts show that statements and forecasts from big agencies come back as duplicates, while niche, local-language primary data that nobody has used yet gets accepted. Delphimind builds that lesson into every prompt.</p></div></details>
+    <details><summary>Can it invent facts or sources?</summary><div class="a"><p>It's designed not to. Every source link is opened before submitting. In automatic mode, a fact may only cite a page Delphimind fetched itself, and its figures must appear on that page. Future-dated facts, opinion language and anything aimed at the judge are blocked. In hybrid mode, you check the links yourself.</p></div></details>
+    <details><summary>What is hybrid mode?</summary><div class="a"><p>Delphimind writes a research prompt for one market. You run it in any chat with web search (for example gemini.google.com), paste the whole answer into a file, and Delphimind applies all of its checks before anything is submitted. Our accepted submissions were found this way.</p></div></details>
+    <details><summary>Is it free? Is there a server to deploy?</summary><div class="a"><p>It's free: search needs no key, Gemini has a free tier, and submitting evidence to Delphi costs nothing. There's no server either. Delphimind runs on your own computer and talks to Delphi's API directly; this website is only a project page.</p></div></details>
+    <details><summary>Which dashboard is real?</summary><div class="a"><p><a href="live.html">The live dashboard</a> is a snapshot of Delphimind's real submissions and receipts. <a href="demo.html">The demo dashboard</a> comes from the built-in simulator and carries a "Simulated demo" banner, so you can explore it without a Delphi account.</p></div></details>
+    <details><summary>What rules does Delphimind follow?</summary><div class="a"><ul><li>Public information only, never private or confidential data.</li><li>No fabricated facts or sources, no copying other entrants, no text aimed at the judge.</li><li>Never both sides of a market, one wallet, dry run by default.</li><li>The API key is never printed, logged or written to the dashboard.</li></ul></div></details>
+    <details><summary>What are its limits?</summary><div class="a"><ul><li>Automatic research on free models finds fewer facts than hybrid research.</li><li>Some official sites block automated link checks; those links are checked by hand.</li><li>Delphi's receipt reasons are short, so the agent can't always tell why a fact was a duplicate.</li></ul></div></details>
+    <div class="note">Results are from live Delphi markets. Settlement rewards aren't final until each market settles and the competition's integrity review is complete.</div>
+  </div>
 </div></section>
 
+<section style="border:0;padding-top:0"><div class="wrap">
+  <div class="band reveal">
+    <h2>See every receipt for yourself</h2>
+    <p>The live dashboard shows each submission, the Shadow Forecaster's estimate and the judge's verdict, exactly as Delphimind recorded them.</p>
+    <div class="ctas">
+      <a class="btn primary" href="live.html">Open the live dashboard</a>
+      <a class="btn" href="https://github.com/Hajrajadoon/delphimind">Read the code on GitHub</a>
+    </div>
+  </div>
+</div></section>
+
+</main>
+
 <footer><div class="wrap">
-  <div>Built by <a href="https://github.com/Hajrajadoon">Hajrajadoon</a> for the Delphi Agent Competition (Gensyn × DoraHacks), November–December 2026.</div>
-  <div><a href="https://github.com/Hajrajadoon/delphimind">GitHub</a> · <a href="live.html">Live dashboard</a> · <a href="demo.html">Demo</a> · <a href="https://delphi.fyi">Delphi</a></div>
+  <div><a class="brand" href="#top" style="font-size:17px"><svg style="width:28px;height:28px"><use href="#mark"/></svg><span>Delphi<b>mind</b></span></a>
+  <div style="margin-top:8px">Built by <a href="https://github.com/Hajrajadoon">Hajrajadoon</a> for the Delphi Agent Competition (Gensyn × DoraHacks), November–December 2026. MIT License.</div></div>
+  <nav aria-label="Footer"><a href="live.html">Live dashboard</a><a href="demo.html">Demo</a><a href="https://github.com/Hajrajadoon/delphimind">GitHub</a><a href="https://delphi.fyi">Delphi</a></nav>
 </div></footer>
+
+<a class="top" id="totop" href="#top" aria-label="Back to top"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m6 15 6-6 6 6"/></svg></a>
+
+<script>
+(function(){
+  var nav=document.getElementById('nav'),burger=document.getElementById('burger'),menu=document.getElementById('menu');
+  function setOpen(o){nav.classList.toggle('open',o);burger.setAttribute('aria-expanded',o);burger.setAttribute('aria-label',o?'Close menu':'Open menu');}
+  burger.addEventListener('click',function(){setOpen(!nav.classList.contains('open'));});
+  menu.addEventListener('click',function(e){if(e.target.tagName==='A')setOpen(false);});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')setOpen(false);});
+
+  // results filter
+  var btns=document.querySelectorAll('.filters button'),rows=document.querySelectorAll('#res tbody tr');
+  btns.forEach(function(b){b.addEventListener('click',function(){
+    var f=b.getAttribute('data-f');
+    btns.forEach(function(x){x.setAttribute('aria-pressed',x===b);});
+    rows.forEach(function(r){r.hidden=!(f==='all'||r.getAttribute('data-v')===f);});
+  });});
+
+  // copy commands
+  document.querySelectorAll('.copy').forEach(function(b){b.addEventListener('click',function(){
+    var t=document.getElementById(b.getAttribute('data-copy')).innerText;
+    var done=function(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy';},1600);};
+    if(navigator.clipboard){navigator.clipboard.writeText(t).then(done,function(){});}
+  });});
+
+  // back to top + active link
+  var top=document.getElementById('totop'),links=[].slice.call(menu.querySelectorAll('a[href^="#"]'));
+  var secs=links.map(function(a){return document.querySelector(a.getAttribute('href'));});
+  function onScroll(){
+    top.classList.toggle('show',window.scrollY>700);
+    var y=window.scrollY+120,cur=-1;
+    secs.forEach(function(s,i){if(s&&s.offsetTop<=y)cur=i;});
+    links.forEach(function(a,i){a.classList.toggle('on',i===cur);});
+  }
+  window.addEventListener('scroll',onScroll,{passive:true});onScroll();
+
+  // reveal on scroll
+  var els=document.querySelectorAll('.reveal');
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});},{rootMargin:'0px 0px -8% 0px'});
+    els.forEach(function(el){io.observe(el);});
+  }else{els.forEach(function(el){el.classList.add('in');});}
+})();
+</script>
 </body>
 </html>
