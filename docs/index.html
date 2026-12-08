@@ -249,14 +249,14 @@ footer nav a{color:var(--ink2)}
     <a class="btn" href="demo.html">Try the demo</a>
   </div>
   <div class="kpis" aria-label="Live results">
-    <div class="kpi"><div class="v">13</div><div class="k">Submissions</div></div>
-    <div class="kpi"><div class="v">12</div><div class="k">Judged</div></div>
-    <div class="kpi"><div class="v">10</div><div class="k">Markets</div></div>
-    <div class="kpi"><div class="v t">2</div><div class="k">Accepted</div></div>
-    <div class="kpi"><div class="v g">$26.35</div><div class="k">Settlement upside</div></div>
+    <div class="kpi"><div class="v">21</div><div class="k">Submissions</div></div>
+    <div class="kpi"><div class="v">21</div><div class="k">Judged</div></div>
+    <div class="kpi"><div class="v">18</div><div class="k">Markets</div></div>
+    <div class="kpi"><div class="v t">5</div><div class="k">Accepted</div></div>
+    <div class="kpi"><div class="v g">38%</div><div class="k">Accepted, last 4 days</div></div>
     <div class="kpi"><div class="v">0</div><div class="k">Strikes</div></div>
   </div>
-  <p class="asof">Real results on live Delphi markets as of 3 December 2026 · <a href="live.html">every receipt is on the live dashboard</a></p>
+  <p class="asof">Final results on live Delphi markets, 8 December 2026 · <a href="live.html">every receipt is on the live dashboard</a></p>
 </div></section>
 
 <section id="what"><div class="wrap split">
@@ -350,20 +350,27 @@ shift = |p1 − p0|
   <div class="reveal">
     <span class="eyebrow">Proof</span>
     <h2>Live results on real markets</h2>
-    <p class="sub">Every submission Delphimind has made on Delphi mainnet, with the judge's verdict. Settlement rewards are paid if the market resolves the way the evidence pointed. <a href="live.html">Open the live dashboard →</a></p>
+    <p class="sub">All 21 submissions Delphimind made on Delphi mainnet, each judged by Delphi: 5 accepted across 18 markets, with 0 strikes. Rewards are shown exactly as Delphi reports them. <a href="live.html">Open the live dashboard →</a></p>
   </div>
   <div class="filters reveal" role="group" aria-label="Filter results">
-    <button type="button" data-f="all" aria-pressed="true">All<span class="c">13</span></button>
-    <button type="button" data-f="acc" aria-pressed="false">Accepted<span class="c">2</span></button>
-    <button type="button" data-f="dup" aria-pressed="false">Duplicate<span class="c">10</span></button>
-    <button type="button" data-f="pen" aria-pressed="false">Being judged<span class="c">1</span></button>
+    <button type="button" data-f="all" aria-pressed="true">All<span class="c">21</span></button>
+    <button type="button" data-f="acc" aria-pressed="false">Accepted<span class="c">5</span></button>
+    <button type="button" data-f="dup" aria-pressed="false">Duplicate<span class="c">16</span></button>
   </div>
   <div class="tbl reveal"><table id="res">
     <thead><tr><th>Date</th><th>Market</th><th>Side</th><th>Evidence</th><th>Shift</th><th>Verdict</th></tr></thead>
     <tbody>
-      <tr data-v="acc"><td data-l="Date" class="num">30 Nov</td><td data-l="Market" class="m">Swiss FSO Nov CPI ≥ 1.6%</td><td data-l="Side"><span class="tag no">NO</span></td><td data-l="Evidence">Swiss heating-oil price series falling through November</td><td data-l="Shift" class="num">8.0 pp</td><td data-l="Verdict"><span class="tag acc">Accepted · up to $11.35</span></td></tr>
-      <tr data-v="acc"><td data-l="Date" class="num">1 Dec</td><td data-l="Market" class="m">Rhine at Kaub &gt; 115 cm on 3 Dec</td><td data-l="Side"><span class="tag no">NO</span></td><td data-l="Evidence">German BfG 14-day forecast + ELWIS gauge forecast</td><td data-l="Shift" class="num">41.9 pp</td><td data-l="Verdict"><span class="tag acc">Accepted · up to $15</span></td></tr>
-      <tr data-v="pen"><td data-l="Date" class="num">3 Dec</td><td data-l="Market" class="m">Hofu Yomiuri Marathon winner under 2:08:30</td><td data-l="Side"><span class="tag yes">YES</span></td><td data-l="Evidence">Official Japanese invited-runner roster and personal bests</td><td data-l="Shift" class="num">10.4 pp</td><td data-l="Verdict"><span class="tag pen">Being judged</span></td></tr>
+      <tr data-v="acc"><td data-l="Date" class="num">30 Nov</td><td data-l="Market" class="m">Swiss FSO Nov CPI ≥ 1.6%</td><td data-l="Side"><span class="tag no">NO</span></td><td data-l="Evidence">Swiss heating-oil price series falling through November</td><td data-l="Shift" class="num">8.0 pp</td><td data-l="Verdict"><span class="tag acc">Accepted</span></td></tr>
+      <tr data-v="acc"><td data-l="Date" class="num">1 Dec</td><td data-l="Market" class="m">Rhine at Kaub &gt; 115 cm on 3 Dec</td><td data-l="Side"><span class="tag no">NO</span></td><td data-l="Evidence">German BfG 14-day forecast + ELWIS gauge forecast</td><td data-l="Shift" class="num">41.9 pp</td><td data-l="Verdict"><span class="tag acc">Accepted</span></td></tr>
+      <tr data-v="acc"><td data-l="Date" class="num">4 Dec</td><td data-l="Market" class="m">Kīlauea episode 58 before 9 Dec</td><td data-l="Side"><span class="tag no">NO</span></td><td data-l="Evidence">Latest USGS HVO notice on the expected episode-58 window</td><td data-l="Shift" class="num">9.9 pp</td><td data-l="Verdict"><span class="tag acc">Accepted</span></td></tr>
+      <tr data-v="acc"><td data-l="Date" class="num">4 Dec</td><td data-l="Market" class="m">UK ONS Oct monthly GDP ≥ 0.1%</td><td data-l="Side"><span class="tag yes">YES</span></td><td data-l="Evidence">October PMIs, ONS retail sales, SMMT car production</td><td data-l="Shift" class="num">11.5 pp</td><td data-l="Verdict"><span class="tag acc">Accepted</span></td></tr>
+      <tr data-v="acc"><td data-l="Date" class="num">6 Dec</td><td data-l="Market" class="m">Moscow Sheremetyevo METAR ≤ −1°C on 8 Dec</td><td data-l="Side"><span class="tag no">NO</span></td><td data-l="Evidence">Russian Phobos weather-centre forecast of a warm air mass</td><td data-l="Shift" class="num">11.8 pp</td><td data-l="Verdict"><span class="tag acc">Accepted</span></td></tr>
+      <tr data-v="dup"><td data-l="Date" class="num">7 Dec</td><td data-l="Market" class="m">Brighton Cabinet approves Withdean pool</td><td data-l="Side"><span class="tag no">NO</span></td><td data-l="Evidence">Cabinet report: forecast net operating income</td><td data-l="Shift" class="num">13.9 pp</td><td data-l="Verdict"><span class="tag dup">Duplicate</span></td></tr>
+      <tr data-v="dup"><td data-l="Date" class="num">7 Dec</td><td data-l="Market" class="m">Brighton Cabinet approves Withdean pool</td><td data-l="Side"><span class="tag no">NO</span></td><td data-l="Evidence">Cabinet report: Section 106 funding</td><td data-l="Shift" class="num">3.9 pp</td><td data-l="Verdict"><span class="tag dup">Duplicate</span></td></tr>
+      <tr data-v="dup"><td data-l="Date" class="num">6 Dec</td><td data-l="Market" class="m">Mississippi at Vicksburg ≥ 11.0 ft on 9 Dec</td><td data-l="Side"><span class="tag yes">YES</span></td><td data-l="Evidence">US Army Corps of Engineers RiverGages telemetry</td><td data-l="Shift" class="num">16.0 pp</td><td data-l="Verdict"><span class="tag dup">Duplicate</span></td></tr>
+      <tr data-v="dup"><td data-l="Date" class="num">5 Dec</td><td data-l="Market" class="m">Swiss Federal Assembly needs 3+ ballots</td><td data-l="Side"><span class="tag yes">YES</span></td><td data-l="Evidence">Nau.ch report on the SVP nominations (German)</td><td data-l="Shift" class="num">5.4 pp</td><td data-l="Verdict"><span class="tag dup">Duplicate</span></td></tr>
+      <tr data-v="dup"><td data-l="Date" class="num">4 Dec</td><td data-l="Market" class="m">Valencia Marathon women's winner under 2:12:00</td><td data-l="Side"><span class="tag no">NO</span></td><td data-l="Evidence">AEMET race-day forecast (Spanish)</td><td data-l="Shift" class="num">6.0 pp</td><td data-l="Verdict"><span class="tag dup">Duplicate</span></td></tr>
+      <tr data-v="dup"><td data-l="Date" class="num">3 Dec</td><td data-l="Market" class="m">Hofu Yomiuri Marathon winner under 2:08:30</td><td data-l="Side"><span class="tag yes">YES</span></td><td data-l="Evidence">Official Japanese invited-runner roster and personal bests</td><td data-l="Shift" class="num">10.4 pp</td><td data-l="Verdict"><span class="tag dup">Duplicate</span></td></tr>
       <tr data-v="dup"><td data-l="Date" class="num">3 Dec</td><td data-l="Market" class="m">Rhine at Kaub &lt; 85 cm on 7 Dec</td><td data-l="Side"><span class="tag yes">YES</span></td><td data-l="Evidence">BfG probabilistic 14-day forecast (German)</td><td data-l="Shift" class="num">26.1 pp</td><td data-l="Verdict"><span class="tag dup">Duplicate</span></td></tr>
       <tr data-v="dup"><td data-l="Date" class="num">2 Dec</td><td data-l="Market" class="m">Japan Q3 GDP 2nd estimate ≥ 0.0%</td><td data-l="Side"><span class="tag yes">YES</span></td><td data-l="Evidence">MoF corporate statistics + Japanese bank research note</td><td data-l="Shift" class="num">5.0 pp</td><td data-l="Verdict"><span class="tag dup">Duplicate</span></td></tr>
       <tr data-v="dup"><td data-l="Date" class="num">1 Dec</td><td data-l="Market" class="m">"Fjord" Golden Globe drama nomination</td><td data-l="Side"><span class="tag yes">YES</span></td><td data-l="Evidence">Awards-season coverage</td><td data-l="Shift" class="num">12.4 pp</td><td data-l="Verdict"><span class="tag dup">Duplicate</span></td></tr>
@@ -377,7 +384,7 @@ shift = |p1 − p0|
     </tbody>
   </table></div>
   <div class="grid g3 lessons reveal">
-    <div class="card"><div class="lab t">What gets accepted</div><p>Niche primary data, often in the local language, that nobody has used yet on that market: a Swiss fuel-price series, the first German federal river forecast.</p></div>
+    <div class="card"><div class="lab t">What gets accepted</div><p>The first use of a primary or local-language source on a market: a Swiss fuel-price series, the first German river forecast, the newest USGS volcano notice, UK sub-releases, a Russian weather forecast.</p></div>
     <div class="card"><div class="lab r">What comes back duplicate</div><p>Anything an English search surfaces: central-bank and weather-service statements, consensus figures, headline news. A source type that was new once is priced the next time.</p></div>
     <div class="card"><div class="lab g">What Delphimind does about it</div><p>Every verdict becomes a standing rule in the next research prompt, and the Shadow Forecaster discounts likely-known facts to 15%.</p></div>
   </div>

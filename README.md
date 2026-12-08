@@ -115,36 +115,47 @@ Everything runs on your own PC, in pure Python with **zero dependencies**, using
 
 ## Proof of Submissions
 
-Every submission below was made through the Delphi Evidence API under agent ID `Delphimind` on Delphi mainnet (as of **3 December 2026**):
+Every submission below was made through the Delphi Evidence API under agent ID `Delphimind` on Delphi mainnet. All **21** have been judged (final, 8 December 2026):
 
 | # | Date | Market | Side | Evidence | Shadow shift | Verdict | Submission |
 |:---:|---|---|:---:|---|---:|:---:|---|
-| 1 | 30 Nov | Swiss FSO Nov CPI ≥ 1.6% | NO | Swiss heating-oil prices falling through November | 8.0 pp | ✅ accepted, up to $11.35 | `b186c0b3` |
+| 1 | 30 Nov | Swiss FSO Nov CPI ≥ 1.6% | NO | Swiss heating-oil prices falling through November | 8.0 pp | ✅ accepted | `b186c0b3` |
 | 2 | 30 Nov | Philippines Nov CPI ≥ 7.8% | YES | Central bank month-ahead forecast range | 10.5 pp | ⚠️ duplicate | `afb2d7fe` |
 | 3 | 30 Nov | Swiss FSO Nov CPI ≥ 1.6% | NO | Swiss retail petrol prices | 4.0 pp | ⚠️ duplicate | `b1c13e67` |
 | 4 | 1 Dec | Philippines Nov CPI ≥ 7.8% | YES | Central bank note on electricity and LPG prices | 14.5 pp | ⚠️ duplicate | `51210f18` |
 | 5 | 1 Dec | Central Park low on 4 Dec ≥ 46°F | YES | NWS New York forecast discussion | 18.5 pp | ⚠️ duplicate | `25b76228` |
-| 6 | 1 Dec | Rhine at Kaub > 115 cm on 3 Dec | NO | German BfG 14-day forecast + ELWIS gauge forecast | 41.9 pp | ✅ accepted, up to $15 | `68cb0bce` |
+| 6 | 1 Dec | Rhine at Kaub > 115 cm on 3 Dec | NO | German BfG 14-day forecast + ELWIS gauge forecast | 41.9 pp | ✅ accepted | `68cb0bce` |
 | 7 | 1 Dec | Oklahoma severe drought ≥ 61.5% | YES | Station rainfall and drought-map data | 3.0 pp | ⚠️ duplicate | `4d56d6a7` |
 | 8 | 1 Dec | Mexico Nov CPI ≥ 3.80% | YES | INEGI first-half November inflation | 15.1 pp | ⚠️ duplicate | `fc5fae6e` |
 | 9 | 1 Dec | Kevin Davis wins Brantford–Brant South | NO | Candidate news coverage | 7.5 pp | ⚠️ duplicate | `9672aba3` |
 | 10 | 1 Dec | "Fjord" Golden Globe drama nomination | YES | Awards-season coverage | 12.4 pp | ⚠️ duplicate | `d351e755` |
 | 11 | 2 Dec | Japan Q3 GDP 2nd estimate ≥ 0.0% | YES | MoF corporate statistics + Japanese bank research note | 5.0 pp | ⚠️ duplicate | `a7da6e47` |
-| 12 | 3 Dec | Rhine at Kaub < 85 cm on 7 Dec | YES | BfG probabilistic 14-day forecast (German) | 26.1 pp | ⚠️ duplicate | see live dashboard |
-| 13 | 3 Dec | Hofu Yomiuri Marathon winner under 2:08:30 | YES | Official Japanese invited-runner roster and personal bests | 10.4 pp | ⏳ being judged | `d79b0a53` |
+| 12 | 3 Dec | Rhine at Kaub < 85 cm on 7 Dec | YES | BfG probabilistic 14-day forecast (German) | 26.1 pp | ⚠️ duplicate | live dashboard |
+| 13 | 3 Dec | Hofu Yomiuri Marathon winner under 2:08:30 | YES | Official Japanese invited-runner roster and personal bests | 10.4 pp | ⚠️ duplicate | `d79b0a53` |
+| 14 | 4 Dec | Kīlauea episode 58 before 9 Dec | NO | Latest USGS HVO notice on the expected episode-58 window | 9.9 pp | ✅ accepted | live dashboard |
+| 15 | 4 Dec | UK ONS Oct monthly GDP ≥ 0.1% | YES | October PMIs, ONS retail sales, SMMT car production | 11.5 pp | ✅ accepted | live dashboard |
+| 16 | 4 Dec | Valencia Marathon women's winner under 2:12:00 | NO | AEMET race-day forecast for Valencia (Spanish) | 6.0 pp | ⚠️ duplicate | live dashboard |
+| 17 | 5 Dec | Swiss Federal Assembly needs 3+ ballots | YES | Nau.ch report on the SVP nominations (German) | 5.4 pp | ⚠️ duplicate | live dashboard |
+| 18 | 6 Dec | Moscow Sheremetyevo METAR ≤ −1°C on 8 Dec | NO | Russian Phobos weather-centre forecast of a warm air mass | 11.8 pp | ✅ accepted | `2eac7c78` |
+| 19 | 6 Dec | Mississippi at Vicksburg ≥ 11.0 ft on 9 Dec | YES | US Army Corps of Engineers RiverGages telemetry | 16.0 pp | ⚠️ duplicate | `3efa8e1b` |
+| 20 | 7 Dec | Brighton Cabinet approves Withdean pool | NO | Cabinet report: forecast net operating income | 13.9 pp | ⚠️ duplicate | live dashboard |
+| 21 | 7 Dec | Brighton Cabinet approves Withdean pool | NO | Cabinet report: Section 106 funding | 3.9 pp | ⚠️ duplicate | live dashboard |
 
-Row 6 shows the pattern we now optimize for: **a German-language federal forecast** moved our Shadow Forecaster from 57% to 15% and was accepted. Rows 2, 4 and 5 show the opposite: well-covered English-language official statements are already priced. Row 12 adds a subtler lesson: the same BfG forecast that was new on 1 December was already priced two days later, so **a source type pays once per market family**.
+**5 accepted out of 21 judged, across 18 markets, with 0 strikes.** Every accepted fact came from a source nobody had used on that market yet: a Swiss fuel-price series, the first German federal river forecast, the newest USGS volcano notice, UK sub-releases published before the GDP print, and a Russian-language weather forecast.
 
 **What the verdicts taught us:**
 
 | Gets **accepted** ✅ | Comes back **duplicate** ⚠️ |
 |---|---|
-| Niche primary data, often in the local language, that nobody has used yet on that market | Anything an English search surfaces |
+| The first use of a primary or local-language source on that market | Anything an English search surfaces |
 | A national heating-oil price series (Switzerland) | Central-bank forecasts and statements (Philippines) |
 | The first German federal river-gauge forecast for Kaub (BfG) | The same BfG forecast, two days later |
-| | Weather-service discussions, statistics-office headlines, election and awards news |
+| The newest USGS HVO volcano notice | Official rosters, council reports and gauge telemetry |
+| A Russian weather-centre forecast (Moscow) | Weather-service discussions, election and awards news |
 
 Delphimind builds each lesson into the next research prompt as a standing rule, and its Shadow Forecaster discounts likely-known facts to 15%.
+
+**On rewards:** every accepted receipt so far reports `bounty 0.00 (none)` and a settlement upside of $0, exactly as Delphi returns them; Delphimind does not compute these values. We asked Delphi how accepted evidence is paid through its feedback API (feedback `6a189959`, 7 December 2026).
 
 > Settlement rewards are only final once each market settles and the competition's integrity review is complete.
 
@@ -617,6 +628,7 @@ $f = (Get-ChildItem data\prompts\<prefix>*.txt).BaseName; code "data\candidates\
 - **The Shadow Forecaster is an estimate:** it can't see exactly what Delphi's forecaster already knows, so some submissions still come back as duplicates.
 - **Receipt reasons are short**, so the agent can't always tell why a fact was a duplicate.
 - **Settlement rewards are provisional** until markets settle and the integrity review is complete.
+- **Accepted is not the same as paid:** all five accepted receipts so far report a judgment bounty of 0.00 and no settlement credit. Delphimind shows these values exactly as Delphi returns them.
 
 ---
 
@@ -662,17 +674,19 @@ Yes. Search needs no key, Gemini has a free tier, and submitting evidence to Del
 
 ## Live Snapshot
 
-From the [live dashboard](https://hajrajadoon.github.io/delphimind/live.html) on **3 December 2026**:
+Final numbers from the [live dashboard](https://hajrajadoon.github.io/delphimind/live.html) on **8 December 2026**:
 
 | Metric | Value |
 |---|---|
-| Submissions | **13** (12 judged, 1 being judged) |
-| Markets covered | **10** |
+| Submissions | **21**, all judged |
+| Markets covered | **18** |
 | Prize qualification | ✅ **Qualified** (minimum: 10 judged across 3+ markets) |
-| Accepted | **2**: Swiss CPI and Rhine at Kaub |
-| Settlement upside | up to **$26.35** if both markets settle the way the evidence points |
-| Duplicates | 10 (the forecaster already had the fact) |
+| Accepted | **5**: Swiss CPI, Rhine at Kaub, Kīlauea, UK GDP, Moscow METAR |
+| Duplicates | 16 (the forecaster already had the fact) |
+| Acceptance rate | 24% overall · 3 of 8 (38%) in the final four days |
+| Rewards reported by Delphi | $0.00 judgment bounty · $0.00 settlement (see note above) |
 | Strikes / quality or manipulation flags | **0** |
+| Feedback sent to Delphi | 1 (via the feedback API) |
 | Automated tests | 35 passing |
 
 > These numbers change as Delphimind keeps mining. Check the [live dashboard](https://hajrajadoon.github.io/delphimind/live.html) for the current state.
@@ -688,7 +702,7 @@ From the [live dashboard](https://hajrajadoon.github.io/delphimind/live.html) on
 - [x] Hybrid research mode with automatic link cleaning
 - [x] Dry run = live run caching
 - [x] Mission-control dashboard, local simulator, 35 tests
-- [x] Live submissions on real markets: 13 submitted, 12 judged, 2 accepted
+- [x] Live submissions on real markets: 21 judged across 18 markets, 5 accepted, 0 strikes
 - [ ] **Source-novelty check:** search English news for a fact before submitting, to predict duplicates
 - [ ] **Release-calendar watcher:** wake up the moment a sub-release (e.g. Istanbul ITO) is published
 - [ ] **PDF reading** for official reports
