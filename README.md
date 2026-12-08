@@ -85,8 +85,8 @@ Each agent gets only **3 submissions per market**, a repeated fact pays nothing,
 Everything runs on your own PC, in pure Python with **zero dependencies**, using free tools.
 
 <div align="center">
-<img src="docs/dashboard.png" alt="Delphimind mission control (simulated demo)" width="760" />
-<br /><sub>Mission-control dashboard from <code>python -m delphimind demo</code>. This screenshot uses <b>simulated</b> data from the built-in Delphi simulator; real results are below.</sub>
+<img src="docs/dashboard.png" alt="Delphimind mission control with real results" width="760" />
+<br /><sub>Delphimind's mission-control dashboard with <b>real results</b> from Delphi mainnet (8 December 2026): 21 submissions, all judged, across 18 markets, qualified. The <a href="https://hajrajadoon.github.io/delphimind/demo.html">demo dashboard</a> shows the same view with simulated data.</sub>
 </div>
 
 ---
